@@ -1,65 +1,59 @@
-# SEO SERP Generator GEO for LLM
-A standalone React tool designed to generate advanced SEO & Generative Engine Optimization (GEO) prompts. Features multi-language support (EN, DE, FR, ES, IT, PL), dynamic schema markup generation, and SERP snippet customization. Zero dependencies; runs directly in the browser.
+# SEO & GEO Prompt Canvas
 
-# 🚀 Advanced SEO & GEO Prompt Canvas
-A single-page React application designed to help SEO specialists and Content Marketers generate high-quality, structured prompts for AI models (ChatGPT, Claude, Gemini).
+A private, browser-based workspace for creating evidence-led content prompts for traditional search and AI-assisted discovery. It produces localized prompts in English, German, French, Spanish, Italian, and Polish without sending form data to a server.
 
-This tool focuses specifically on **SEO** (Search Engine Optimization) and **GEO** (Generative Engine Optimization), ensuring content is primed for both traditional search engines and AI-driven "Answer Engines."
+## What changed
 
-## ✨ Key Features
+The generator now treats generative engine optimization as an extension of sound, people-first SEO—not as a separate collection of ranking tricks. Its prompts prioritize clear answers, original evidence, attributable claims, useful structure, accurate metadata, and human editorial review. They avoid fixed character or word-count promises, featured-snippet guarantees, keyword stuffing, and unsupported schema or compliance claims.
 
-- **Multi-Language Support:** Generate prompts instantly in English, German, French, Spanish, Italian, and Polish.
-- **Writing Framework Selector:** Choose AIDA (default), PAS, BAB, AIDAR, or FAB. Each framework has a localized explanation and guides the generated article without exposing framework names or stage labels in the article text.
-- **Copy-Ready Blog Content:** Prompts request blog articles as directly rendered Markdown outside code blocks, with clear headings and balanced paragraphs suitable for justified body-text layouts.
-- **Product-Claim Guidance:** Prompts caution against describing CE marking as certification or a quality mark, reserve “certified” for verified independent certification, and allow ABE or Teilegutachten claims only when verified for the specific product.
-- **GEO Strategy Integration:** Includes specific instructions for "Answer Engine Optimization" to help content appear in AI overviews.
-- **Dynamic Customization:**
-  - Define Topic, LSI Keywords, and Target Audience.
-  - Set custom Brand Tone.
-  - Input Competitor data for gap analysis.
-- **Toggle-able Modules:**
-  - Schema Markup (JSON-LD) requests.
-  - Meta Title & Description generation.
-  - Featured Snippet (Position Zero) optimization.
-- **Zero-Build Architecture:** Built with React, Tailwind CSS, and Babel via CDN. No Node.js or build steps required.
-- **Modern UI:** Features a glassmorphism design with real-time prompt preview.
+## Key features
 
-## 🛠️ How It Works
+- **Structured brief:** Capture the topic, related entities and query variants, audience, search intent, content type, tone, competitor references, and an optional writing framework.
+- **Evidence plan:** Add first-hand evidence, author expertise, sources, tests, and original media before generation.
+- **Selectable deliverables:** Request the article, a concise direct answer, metadata, applicable JSON-LD, GEO guidance, and a technical publishing checklist.
+- **Product and vehicle compliance:** Enabled by default. It prevents invented CE, ABE, Teilegutachten, certification, approval, and testing claims, but can be turned off when the subject is unrelated.
+- **Current search guidance:** Prompts ask for people-first content, descriptive headings, claim-level source discipline, crawl and index checks, canonical and internal-link review, schema validation, and optional AI-search visibility checks.
+- **Six output languages:** English, German, French, Spanish, Italian, and Polish, with localized prompt instructions.
+- **Private and offline:** One self-contained HTML file, no external scripts, fonts, trackers, APIs, package installation, or build step.
+- **Accessible responsive interface:** Keyboard-friendly controls, visible focus, semantic landmarks, a mobile-first layout, light/dark themes, reduced-motion support, and a larger preview dialog.
+- **Local draft persistence:** The current brief and theme are stored only in the browser's local storage. A reset control clears the saved draft.
 
-The application uses a "Prompt Engineering" logic to construct a comprehensive instruction block based on your inputs.
+## Workflow
 
-1. **Select Language:** Choose the output language for the prompt.
-2. **Input Data:** Fill in your topic, keywords, and competitor info.
-3. **Choose a Writing Framework:** Select AIDA, PAS, BAB, AIDAR, or FAB. AIDA is selected by default; the explanation beside the selector describes each framework's stages and intended use.
-4. **Configure:** Toggle specific needs like Schema or GEO strategy.
-5. **Copy:** The tool constructs a prompt in the preview window. Paste it into your AI tool of choice to generate a copy-ready Markdown blog article outside a code block.
+1. Choose an output language and complete the brief.
+2. Add the available evidence, expertise, and original-media notes.
+3. Keep the relevant deliverables enabled. Product and vehicle compliance starts on and can be disabled explicitly.
+4. Review the generated prompt in the live preview.
+5. Copy it into the language model used for the writing task.
+6. Verify all facts, sources, structured data, and compliance statements before publishing.
 
-## 📦 Installation & Usage
+## Run locally
 
-Because this tool is built as a standalone HTML file using CDNs, there is **no installation** required.
+Download [SEO-GEO-Generator.html](SEO-GEO-Generator.html) and open it in a modern browser. It works directly from the file system and does not require an internet connection.
 
-### Option 1: Run Locally
-1. Download the [SEO-GEO-Generator.html](SEO-GEO-Generator.html) file from this repository.
-2. Double-click the file to open it in any modern web browser (Chrome, Firefox, Edge, Safari).
+For static hosting, upload the same HTML file to any ordinary static web host. Because the application has no runtime dependencies, no build command is needed.
 
-### Option 2: Host Static
-Upload [SEO-GEO-Generator.html](SEO-GEO-Generator.html) to any static hosting service (GitHub Pages, Netlify, Vercel, or a standard web server).
+## Implementation
 
-## 💻 Tech Stack
+- Semantic HTML
+- Modern CSS with custom properties and responsive breakpoints
+- Vanilla JavaScript
+- Browser Clipboard, Dialog, and Local Storage APIs
 
-- **Core:** React 18 (via UMD)
-- **Styling:** Tailwind CSS (via CDN)
-- **Transpiler:** Babel Standalone (for in-browser JSX compiling)
-- **Icons:** FontAwesome
+## Customize
 
-## 🧩 Customization
+Open [SEO-GEO-Generator.html](SEO-GEO-Generator.html) in a text editor:
 
-To add more languages or modify the prompt logic:
+- `PROMPT_TEMPLATES` contains localized editorial instructions.
+- `CURRENT_GUIDANCE` contains the current SEO/GEO guidance for each language.
+- `buildPrompt()` assembles the brief, evidence, optional modules, and output requirements.
 
-1. Open [SEO-GEO-Generator.html](SEO-GEO-Generator.html) in a text editor.
-2. Locate the `PROMPT_TEMPLATES` constant to add new language keys.
-3. Modify the `buildPrompt()` function to change how the text is assembled.
+When changing prompt behavior, keep all six language variants aligned and run the built-in locale validation in the browser.
 
-## 📄 License
+## Important limitation
 
-[MIT License](LICENSE) — Feel free to modify and use for personal or commercial projects.
+The tool creates a production brief, not proof that generated content is correct or eligible for a particular search feature. A qualified person should review factual, legal, safety, and product-compliance claims before publication.
+
+## License
+
+[MIT License](LICENSE)

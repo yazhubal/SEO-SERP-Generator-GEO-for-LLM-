@@ -3,90 +3,342 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Advanced SEO, GEO & Content Prompt Canvas</title>
-    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        // enable class-based dark mode
-        tailwind.config = { darkMode: 'class' };
-    </script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <meta name="description" content="Build people-first, evidence-led SEO and AI-search content prompts in six languages.">
+    <meta name="color-scheme" content="light dark">
+    <title>SEO & AI Search Prompt Canvas</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
-        /* night theme overrides when parent has .dark */
-        .dark body { background-color: #1a202c; color: #e2e8f0; }
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(226, 232, 240, 0.8);
+        :root {
+            --bg-canvas: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-elevated: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-accent-subtle: #eff6ff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --text-on-accent: #ffffff;
+            --border-subtle: #e2e8f0;
+            --border-strong: #94a3b8;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-strong: #1e40af;
+            --focus-ring: #2563eb;
+            --success: #15803d;
+            --warning: #a16207;
+            --danger: #b91c1c;
+            --shadow-panel: 0 16px 40px rgba(15, 23, 42, 0.08);
+            --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+            --space-1: .25rem;
+            --space-2: .5rem;
+            --space-3: .75rem;
+            --space-4: 1rem;
+            --space-5: 1.25rem;
+            --space-6: 1.5rem;
+            --space-8: 2rem;
+            --radius-sm: .5rem;
+            --radius-md: .75rem;
+            --radius-lg: 1rem;
+            --duration-fast: 150ms;
+            --duration-base: 220ms;
+            --ease-standard: cubic-bezier(.2, 0, 0, 1);
         }
-        .dark .glass-panel {
-            background: rgba(31, 41, 55, 0.75);
-            border: 1px solid rgba(55, 65, 81, 0.8);
+
+        [data-theme="dark"] {
+            --bg-canvas: #0b1120;
+            --bg-surface: #111827;
+            --bg-elevated: #172033;
+            --bg-subtle: #1e293b;
+            --bg-accent-subtle: #172554;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #a7b3c5;
+            --text-on-accent: #0b1120;
+            --border-subtle: #334155;
+            --border-strong: #64748b;
+            --accent: #60a5fa;
+            --accent-hover: #93c5fd;
+            --accent-strong: #bfdbfe;
+            --focus-ring: #93c5fd;
+            --success: #4ade80;
+            --warning: #facc15;
+            --danger: #f87171;
+            --shadow-panel: 0 18px 48px rgba(0, 0, 0, .28);
         }
-        .animate-fade-in { animation: fadeIn 0.3s ease-in-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .prompt-scroll {
-            scrollbar-width: thin;
-            scrollbar-color: #94a3b8 #f1f5f9;
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        html { background: var(--bg-canvas); color: var(--text-primary); }
+        body {
+            margin: 0;
+            min-width: 0;
+            min-height: 100svh;
+            background: var(--bg-canvas);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            line-height: 1.5;
         }
-        .dark .prompt-scroll {
-            scrollbar-color: #475569 #0f172a;
+        button, input, textarea, select { font: inherit; }
+        button, select, input[type="checkbox"] { cursor: pointer; }
+        button { border: 0; }
+        button:disabled { cursor: not-allowed; opacity: .58; }
+        :focus-visible {
+            outline: 2px solid var(--focus-ring);
+            outline-offset: 3px;
         }
-        .prompt-scroll::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
         }
-        .prompt-scroll::-webkit-scrollbar-track {
-            background: #f1f5f9;
+        .app-shell {
+            width: min(100% - 1rem, 80rem);
+            margin-inline: auto;
+            padding-block: var(--space-3) var(--space-6);
         }
-        .dark .prompt-scroll::-webkit-scrollbar-track {
-            background: #0f172a;
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-3);
+            margin-block-end: var(--space-3);
         }
-        .prompt-scroll::-webkit-scrollbar-thumb {
-            background: #94a3b8;
-            border-radius: 4px;
+        .brand { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 2.75rem;
+            height: 2.75rem;
+            flex: 0 0 auto;
+            border-radius: var(--radius-md);
+            background: var(--accent);
+            color: var(--text-on-accent);
+            font-weight: 800;
+            letter-spacing: -.04em;
         }
-        .prompt-scroll::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
+        .brand h1 { margin: 0; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); line-height: 1.2; }
+        .brand p { margin: .125rem 0 0; color: var(--text-secondary); font-size: .875rem; }
+        .icon-button {
+            display: inline-grid;
+            place-items: center;
+            min-width: 2.75rem;
+            min-height: 2.75rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, .08);
+            transition: transform var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
         }
-        .dark .prompt-scroll::-webkit-scrollbar-thumb {
-            background: #475569;
+        .icon-button:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+        .workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+        .panel {
+            min-width: 0;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            background: var(--bg-surface);
+            box-shadow: var(--shadow-panel);
         }
-        .dark .prompt-scroll::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
+        .editor-panel { padding: var(--space-4); }
+        .intro { margin-block-end: var(--space-4); }
+        .intro h2, .preview-heading h2 { margin: 0; font-size: 1.125rem; line-height: 1.3; }
+        .intro p { margin: .25rem 0 0; color: var(--text-secondary); font-size: .875rem; }
+        form { display: grid; gap: var(--space-3); }
+        .step-card {
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            padding: var(--space-4);
+        }
+        .step-heading { display: flex; align-items: flex-start; gap: var(--space-3); margin-block-end: var(--space-4); }
+        .step-number {
+            display: grid;
+            place-items: center;
+            width: 2rem;
+            height: 2rem;
+            flex: 0 0 auto;
+            border-radius: 999px;
+            background: var(--accent);
+            color: var(--text-on-accent);
+            font-size: .875rem;
+            font-weight: 800;
+        }
+        .step-heading h3 { margin: 0; font-size: 1rem; }
+        .step-heading p { margin: .125rem 0 0; color: var(--text-secondary); font-size: .8125rem; }
+        .form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+        .field { min-width: 0; }
+        .field label, .group-label { display: block; margin-block-end: .375rem; color: var(--text-primary); font-size: .8125rem; font-weight: 700; }
+        .required { color: var(--danger); }
+        .hint { margin: .375rem 0 0; color: var(--text-muted); font-size: .75rem; }
+        .error { margin: .375rem 0 0; color: var(--danger); font-size: .8125rem; font-weight: 650; }
+        input[type="text"], textarea, select {
+            width: 100%;
+            min-height: 2.75rem;
+            padding: .6875rem .75rem;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+        }
+        textarea { min-height: 5.5rem; resize: vertical; }
+        input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: 1; }
+        input[aria-invalid="true"] { border-color: var(--danger); }
+        .language-group { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+        .language-button {
+            min-width: 2.75rem;
+            min-height: 2.75rem;
+            padding-inline: .75rem;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            font-size: .8125rem;
+            font-weight: 750;
+            transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+        }
+        .language-button:hover { transform: translateY(-1px); }
+        .language-button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--text-on-accent); }
+        .framework-summary {
+            margin-block-start: var(--space-2);
+            padding: var(--space-3);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            font-size: .8125rem;
+        }
+        .framework-stages { display: flex; flex-wrap: wrap; gap: .375rem .75rem; margin-block-end: .25rem; }
+        .framework-stages strong { color: var(--accent-strong); }
+        details.advanced { margin-block-start: var(--space-3); }
+        details.advanced summary {
+            display: flex;
+            align-items: center;
+            min-height: 2.75rem;
+            color: var(--accent-strong);
+            font-size: .875rem;
+            font-weight: 750;
+            cursor: pointer;
+        }
+        details.advanced[open] summary { margin-block-end: var(--space-3); }
+        .option-list { display: grid; gap: var(--space-2); }
+        .option-card {
+            display: grid;
+            grid-template-columns: 1.25rem minmax(0, 1fr);
+            gap: var(--space-3);
+            align-items: start;
+            min-height: 3.25rem;
+            padding: var(--space-3);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface);
+            cursor: pointer;
+        }
+        .option-card:hover { border-color: var(--border-strong); }
+        .option-card input { width: 1.125rem; height: 1.125rem; margin: .125rem 0 0; accent-color: var(--accent); }
+        .option-card strong { display: block; font-size: .875rem; }
+        .option-card small { display: block; margin-block-start: .125rem; color: var(--text-secondary); font-size: .75rem; line-height: 1.4; }
+        .recommended { color: var(--success); font-weight: 750; }
+        .preview-column { display: grid; gap: var(--space-3); min-width: 0; }
+        .preview-panel { overflow: hidden; }
+        .preview-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-3);
+            padding: var(--space-3) var(--space-4);
+            border-block-end: 1px solid var(--border-subtle);
+        }
+        .preview-heading { min-width: 0; }
+        .status { display: flex; align-items: center; gap: var(--space-2); margin-block-start: .25rem; color: var(--text-secondary); font-size: .8125rem; }
+        .status-dot { width: .625rem; height: .625rem; border-radius: 999px; background: var(--warning); }
+        .status-dot.ready { background: var(--success); }
+        .toolbar-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            min-height: 2.75rem;
+            padding: .625rem .875rem;
+            border-radius: var(--radius-sm);
+            font-size: .875rem;
+            font-weight: 750;
+            transition: background var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+        }
+        .button:not(:disabled):active { transform: scale(.98); }
+        .button-primary { background: var(--accent); color: var(--text-on-accent); }
+        .button-primary:hover:not(:disabled) { background: var(--accent-hover); }
+        .button-secondary { border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary); }
+        .button-secondary:hover:not(:disabled) { background: var(--bg-subtle); }
+        .preview-body { min-height: 25rem; max-height: 65svh; overflow: auto; background: var(--bg-elevated); }
+        .prompt-output {
+            margin: 0;
+            padding: var(--space-4);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: .8125rem;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .empty-state {
+            display: grid;
+            place-items: center;
+            min-height: 25rem;
+            padding: var(--space-8);
+            text-align: center;
+        }
+        .empty-state strong { display: block; margin-block-end: .375rem; font-size: 1rem; }
+        .empty-state p { max-width: 34ch; margin: 0; color: var(--text-secondary); font-size: .875rem; }
+        .tip-card { padding: var(--space-4); border-color: #93c5fd; background: var(--bg-accent-subtle); }
+        .tip-card h2 { margin: 0; color: var(--accent-strong); font-size: 1rem; }
+        .tip-card ul { margin: var(--space-2) 0 0; padding-inline-start: 1.25rem; color: var(--text-secondary); font-size: .8125rem; }
+        .tip-card li + li { margin-block-start: .375rem; }
+        .app-footer { margin-block-start: var(--space-4); color: var(--text-muted); font-size: .75rem; text-align: center; }
+        dialog {
+            width: min(100% - 1rem, 64rem);
+            max-height: calc(100dvh - 1rem);
+            padding: 0;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, .35);
+        }
+        dialog::backdrop { background: rgba(15, 23, 42, .72); }
+        .dialog-toolbar { position: sticky; inset-block-start: 0; z-index: 1; display: flex; justify-content: space-between; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--border-subtle); background: var(--bg-surface); }
+        .dialog-toolbar h2 { margin: 0; font-size: 1rem; }
+        .dialog-body { max-height: calc(100dvh - 5.5rem); overflow: auto; }
+
+        @media (min-width: 40rem) {
+            .app-shell { width: min(100% - 2rem, 80rem); padding-block-start: var(--space-5); }
+            .editor-panel { padding: var(--space-5); }
+            .form-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .option-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (min-width: 64rem) {
+            .workspace { grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr); gap: var(--space-5); }
+            .preview-column { position: sticky; inset-block-start: var(--space-5); }
+            .preview-body { max-height: calc(100dvh - 13rem); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
         }
     </style>
 </head>
 <body>
     <div id="root"></div>
 
-    <script type="text/babel">
-        const { useState, useEffect, useRef } = React;
-
-        const removeEmojis = (str) => {
-            if (!str) return str;
-            return str.replace(/\p{Emoji_Presentation}/gu, '');
-        };
-
-        // --- UI Labels (Always English for the Interface) ---
-        const UI_LABELS = {
-            topic: "Topic / Main Keyword",
-            keywords: "Secondary Keywords (LSI)",
-            audience: "Target Audience",
-            competitors: "Main Competitors",
-            tone: "Brand Tone",
-            geo: "Enable GEO (AI Search Optimization)",
-            schema: "Include Schema Markup (JSON-LD)",
-            meta: "Generate Meta Title & Description",
-            serp: "Generate SERP Preview Text",
-            blog: "Generate Blog Post Content", // New Label
-            copy: "Copy Prompt",
-            langTitle: "Output Language"
-        };
+    <script>
 
         // --- Prompt Templates (Target Languages) ---
         // Base prompt lives under `en`. When you modify the English
@@ -95,9 +347,6 @@
         const PROMPT_TEMPLATES = {
             en: {
                 role: "Act as an expert Content Writer, SEO Specialist, and Generative Engine Optimization (GEO) strategist.",
-                task: "Your task is to generate optimized meta data, SERP snippets, and high-quality blog content.",
-                context: "I need to rank for the following topic and keywords. Use this information to create a comprehensive prompt that guides the AI to produce content that is not only SEO-friendly but also optimized for Answer Engines (GEO).",
-                geo_instruction: "Focus on 'Answer Engine Optimization'. Create concise, factual definitions for key entities to be picked up by AI overviews.",
                 tone_instruction: "Write in the following tone:",
                 audience_instruction: "Target Audience:",
                 lang_instruction: "IMPORTANT: Write all outputs strictly in English. Do not translate the output into any other language.",
@@ -117,29 +366,14 @@
                 // New Blog Specifics
                 blog_header: "BLOG POST GENERATION",
                 blog_task: "Write a blog post based on the topic and keywords provided above. The article must inform readers, prove its claims, and help the customer make a confident purchase or usage decision.",
-                blog_length: "Length: Approximately 400 to 600 words, with enough depth to explain the topic clearly.",
                 blog_structure: "Article structure:\n- First, write a first paragraph that introduces the brand or product topic and states why it matters.\n- Develop the article naturally by explaining the reader's needs and how the product or topic may address them. Do not name or explain a writing framework or its stages.\n- Continue with concise supporting chapters on specifications, applications, comparisons, or expert guidance when relevant.\n- Close the article with a dedicated 'How This Helps You' section that clearly summarizes the customer's practical, financial, safety, comfort, or performance benefits.",
                 product_analysis: "Product/item analysis: Include a dedicated H2 section that evaluates every relevant product, item, or variant separately. For each one, use a concise Markdown bullet list covering: verified key features; the practical advantage of each feature; the applications, users, conditions, or tasks for which it is best suited; and a short evidence-based explanation of why it fits those applications. Clearly distinguish technical features from customer advantages. If a detail cannot be verified, omit it or state the uncertainty instead of guessing.",
                 blog_seo: "SEO: Naturally weave the provided keywords into the text. Do not use keyword stuffing, unsupported claims, or invented specifications.",
-                blog_goal: "Output Goal: A high-impact, authoritative article that answers the reader's questions directly and is easy for AI answer engines to extract.",
-                blog_research: "Mandatory online fact-checking: Verify all brands, product data, specifications, compatibility, features, certifications, pricing information, and relevant professional knowledge. Start with the official vendor or manufacturer's pages, then confirm and extend the facts with at least 2-3 independent reputable internet sources, such as technical documentation, recognized trade publications, or manufacturer distributors. For every factual statement, prefer primary sources and report only information that is verifiable. Cross-check conflicting details and state uncertainty rather than inventing facts. Do not present marketing language as proof without independent or technical support.",
                 product_compliance: "Product compliance claims: Prefer not to mention CE marking in webshop or product copy. Never use 'CE-certified', 'CE-approved', or similar wording, and never imply independent testing or certification based only on CE marking. If CE must be mentioned, use only 'CE-marked' or 'with CE marking'; do not present it as a quality mark. Use 'certified' only when an actual certification by an independent certification body is verified for this exact product and scope. Mention an ABE or Teilegutachten only when its existence and applicability to this exact product are verified. Do not invent or infer approvals, certificates, tests, or compliance claims; omit uncertain claims.",
-                blog_citations: "Sources: Add a short 'Sources' section with the exact page titles and URLs used. Distinguish official vendor sources from independent sources. Do not cite search-engine result pages or unsupported forums as evidence.",
-                geo_bullets: [
-                    "Ensure the content is structured with clear H2/H3 questions that mimic user queries.",
-                    "Prioritize a direct answer in the first sentence of each section.",
-                    "Cite credible sources or statistics where possible to increase authority."
-                ],
-                meta_task: "Generate 3 variations of Page Titles (maximum 60 characters) and Meta Descriptions (maximum 155 characters). Make them click-worthy, keyword-rich, and accurate.",
-                serp_task: "Write a 40-50 word paragraph specifically designed to win a Featured Snippet (Position Zero) for the main keyword.",
-                schema_task: "Provide valid JSON-LD code for 'Article' or 'FAQPage' schema relevant to this topic.",
                 code_export: "Put metadata, SERP text, and sources in separate copy-ready ```text code blocks; put JSON-LD in a ```json code block. Add a short plain-text label before each deliverable. Do not put the blog article in a code block. Output the article directly as renderable Markdown with a clear H1 title, descriptive H2/H3 headings, short readable paragraphs, and Markdown bullet points only when they improve clarity. Use complete, balanced paragraphs suitable for a justified body-text layout. Do not use HTML, tables, bold or italic emphasis, or formatted links in the article. Use raw URLs for sources. Do not add explanations beyond the requested deliverables."
             },
             de: {
                 role: "Handeln Sie als erfahrener Content-Autor, SEO-Spezialist und Stratege für Generative Engine Optimization (GEO).",
-                task: "Ihre Aufgabe ist es, optimierte Metadaten, SERP-Snippets und hochwertige Blog-Inhalte zu erstellen.",
-                context: "Ich muss für das folgende Thema und die folgenden Keywords ranken.",
-                geo_instruction: "Konzentrieren Sie sich auf 'Answer Engine Optimization'. Erstellen Sie prägnante, faktische Definitionen (40-60 Wörter) für Schlüsselbegriffe, um von KI-Overviews erfasst zu werden.",
                 tone_instruction: "Schreiben Sie in folgendem Tonfall:",
                 audience_instruction: "Zielgruppe:",
                 lang_instruction: "WICHTIG: Schreiben Sie alle Ausgaben strikt auf Deutsch.",
@@ -159,25 +393,14 @@
                 // Blog Specifics DE
                 blog_header: "BLOG-POST ERSTELLUNG",
                 blog_task: "Schreiben Sie einen Blogbeitrag zum oben genannten Thema und zu den Keywords. Der Artikel muss informieren, Behauptungen belegen und dem Kunden eine sichere Kauf- oder Nutzungsentscheidung ermöglichen.",
-                blog_length: "Länge: ungefähr 400 bis 600 Wörter, mit ausreichend Tiefe für eine klare Erklärung.",
                 blog_structure: "Artikelstruktur:\n- Beginnen Sie den Artikel mit einem ersten Absatz, der die Marke oder das Produkt vorstellt und erklärt, warum das Thema relevant ist.\n- Entwickeln Sie den Artikel auf natürliche Weise weiter, indem Sie die Bedürfnisse der Leser und den möglichen Nutzen des Produkts oder Themas erklären. Nennen oder erläutern Sie kein Schreibmodell und keine einzelnen Phasen.\n- Ergänzen Sie danach nur relevante Kapitel zu technischen Daten, Einsatzmöglichkeiten, Vergleichen oder Fachwissen.\n- Beenden Sie den Artikel mit einem eigenen Kapitel 'Was Sie davon haben', das praktische, wirtschaftliche, sicherheitsbezogene, Komfort- oder Leistungsvorteile klar zusammenfasst.",
                 product_analysis: "Produkt-/Artikelanalyse: Fügen Sie einen eigenen H2-Abschnitt ein, der jedes relevante Produkt, jeden Artikel oder jede Variante einzeln bewertet. Nennen Sie jeweils in einer knappen Markdown-Aufzählung: verifizierte Hauptmerkmale; den praktischen Vorteil jedes Merkmals; die Anwendungen, Nutzer, Bedingungen oder Aufgaben, für die das Produkt am besten geeignet ist; und eine kurze, belegbare Begründung für diese Eignung. Unterscheiden Sie technische Merkmale klar von Kundenvorteilen. Lassen Sie nicht verifizierbare Angaben weg oder kennzeichnen Sie die Unsicherheit, statt zu raten.",
                 blog_seo: "SEO: Verwenden Sie die vorgegebenen Keywords natürlich. Vermeiden Sie Keyword-Stuffing, nicht belegbare Behauptungen und erfundene technische Daten.",
-                blog_goal: "Ziel: Ein wirkungsvoller, fachlich fundierter Artikel, der Fragen direkt beantwortet und von KI-Suchmaschinen leicht ausgewertet werden kann.",
-                blog_research: "Pflicht zur Online-Faktenprüfung: Prüfen Sie Marken, Produktdaten, technische Spezifikationen, Kompatibilität, Funktionen, Zertifizierungen, Preise und relevantes Fachwissen. Beginnen Sie mit den offiziellen Seiten des Herstellers oder Anbieters; bestätigen und ergänzen Sie die Angaben anschließend mit mindestens 2-3 unabhängigen seriösen Internetquellen, etwa technischen Dokumentationen, Fachmedien oder autorisierten Händlern. Bevorzugen Sie Primärquellen und veröffentlichen Sie nur überprüfbare Informationen. Widersprüchliche Angaben prüfen Sie, Unsicherheiten werden transparent benannt statt erfunden.",
                 product_compliance: "Aussagen zur Produktkonformität: Erwähnen Sie die CE-Kennzeichnung in Webshop- oder Produkttexten möglichst nicht. Verwenden Sie niemals Formulierungen wie „CE-zertifiziert“ oder „CE-geprüft“ und erwecken Sie niemals den Eindruck einer unabhängigen Prüfung oder Zertifizierung allein aufgrund der CE-Kennzeichnung. Falls die CE-Kennzeichnung erwähnt werden muss, verwenden Sie nur „CE-gekennzeichnet“ oder „mit CE-Kennzeichnung“ und stellen Sie sie nicht als Qualitätsmerkmal dar. Verwenden Sie „zertifiziert“ nur, wenn eine tatsächliche Zertifizierung durch eine unabhängige Zertifizierungsstelle für genau dieses Produkt und diesen Geltungsbereich belegt ist. Erwähnen Sie eine ABE oder ein Teilegutachten nur, wenn deren Vorliegen und Gültigkeit für genau dieses Produkt verifiziert sind. Erfinden oder unterstellen Sie keine Genehmigungen, Zertifikate, Prüfungen oder Konformitätsaussagen; lassen Sie unklare Angaben weg.",
-                blog_citations: "Quellen: Fügen Sie einen kurzen Abschnitt 'Quellen' mit exakten Seitentiteln und URLs hinzu. Unterscheiden Sie zwischen offiziellen Anbieterquellen und unabhängigen Quellen. Verwenden Sie keine Suchergebnisseiten oder unbestätigten Foren als Belege.",
-                geo_bullets: ["Strukturieren Sie Inhalte mit klaren H2/H3-Fragen für typische Nutzersuchanfragen.", "Beantworten Sie jede zentrale Frage direkt im ersten Satz der jeweiligen Abschnitte.", "Verwenden Sie glaubwürdige Quellen oder Statistiken, um die Autorität zu erhöhen."],
-                meta_task: "Erstellen Sie 3 Varianten für Seitentitel (maximal 60 Zeichen) und Meta-Beschreibungen (maximal 155 Zeichen). Sie sollen überzeugend, keyword-relevant und sachlich korrekt sein.",
-                serp_task: "Schreiben Sie einen Absatz mit 40-50 Worten, der gezielt darauf ausgelegt ist, das Featured Snippet (Position Zero) für das Hauptkeyword zu gewinnen.",
-                schema_task: "Erstellen Sie gültiges JSON-LD für ein zum Thema passendes 'Article'- oder 'FAQPage'-Schema.",
                 code_export: "Geben Sie Metadaten, SERP-Text und Quellen in separaten, direkt kopierbaren ```text-Codeblöcken aus; geben Sie JSON-LD in einem ```json-Codeblock aus. Setzen Sie vor jedes Ergebnis eine kurze Klartext-Beschriftung. Setzen Sie den Blogartikel nicht in einen Codeblock. Geben Sie den Artikel direkt als darstellbares Markdown aus: mit einem klaren H1-Titel, aussagekräftigen H2/H3-Überschriften, kurzen, gut lesbaren Absätzen und Markdown-Aufzählungen nur dort, wo sie die Übersicht verbessern. Verwenden Sie vollständige, ausgewogene Absätze, die sich für einen Blocksatz eignen. Verwenden Sie im Artikel kein HTML, keine Tabellen, keine Fettschrift, keine Kursivschrift und keine formatierten Links. Geben Sie Quellen als direkte URLs an. Fügen Sie über die angeforderten Ergebnisse hinaus keine Erklärungen hinzu."
             },
             fr: {
                 role: "Agissez en tant que rédacteur de contenu expert, spécialiste SEO et stratège en GEO.",
-                task: "Votre tâche consiste à générer des métadonnées optimisées, des extraits SERP et un contenu de blog de haute qualité.",
-                context: "Je dois me classer pour le sujet et les mots-clés suivants.",
-                geo_instruction: "Concentrez-vous sur l'optimisation pour les moteurs de réponse. Créez des définitions factuelles et concises (40-60 mots) pour les entités clés.",
                 tone_instruction: "Écrivez avec le ton suivant :",
                 audience_instruction: "Public cible :",
                 lang_instruction: "IMPORTANT : Rédigez toutes les réponses strictement en Français. Ne traduisez pas la sortie dans une autre langue.",
@@ -197,29 +420,14 @@
                 // Blog Specifics FR
                 blog_header: "GÉNÉRATION D'ARTICLE DE BLOG",
                 blog_task: "Rédigez un article de blog basé sur le sujet et les mots-clés fournis. L'article doit informer les lecteurs, prouver ses affirmations et aider le client à prendre une décision d'achat ou d'utilisation en toute confiance.",
-                blog_length: "Longueur : Environ 400 à 600 mots, avec suffisamment de profondeur pour expliquer clairement le sujet.",
                 blog_structure: "Structure de l'article :\n- Tout d'abord, rédigez un premier paragraphe qui présente le sujet de la marque ou du produit et explique pourquoi il est important.\n- Développez naturellement l'article en expliquant les besoins du lecteur et la manière dont le produit ou le sujet peut y répondre. Ne nommez ni n'expliquez aucune méthode rédactionnelle ni ses étapes.\n- Poursuivez avec des chapitres concis sur les spécifications, les applications, les comparaisons ou les conseils d'experts si nécessaire.\n- Terminez l'article par une section « Ce que cela vous apporte » qui résume clairement les avantages pratiques, financiers, de sécurité, de confort ou de performance pour le client.",
                 product_analysis: "Analyse des produits/articles : Ajoutez une section H2 dédiée qui évalue séparément chaque produit, article ou variante pertinent. Pour chacun, utilisez une liste Markdown concise indiquant : les caractéristiques principales vérifiées ; l'avantage pratique de chaque caractéristique ; les applications, utilisateurs, conditions ou tâches auxquels il convient le mieux ; et une brève justification factuelle de cette adéquation. Distinguez clairement les caractéristiques techniques des avantages pour le client. Si une information ne peut pas être vérifiée, omettez-la ou signalez l'incertitude au lieu de la supposer.",
                 blog_seo: "SEO : Intégrez naturellement les mots-clés fournis dans le texte. N'utilisez pas de bourrage de mots-clés, d'affirmations non étayées ou de spécifications inventées.",
-                blog_goal: "Objectif : Un article à fort impact et autoritaire qui répond directement aux questions du lecteur et est facile à extraire pour les moteurs de réponse IA.",
-                blog_research: "Vérification des faits en ligne obligatoire : Vérifiez toutes les marques, les données sur les produits, les spécifications, la compatibilité, les fonctionnalités, les certifications, les informations sur les prix et les connaissances professionnelles pertinentes. Commencez par les pages officielles du vendeur ou du fabricant, puis confirmez et complétez les faits avec au moins 2 à 3 sources internet réputées et indépendantes, telles que des documents techniques, des publications commerciales reconnues ou des distributeurs du fabricant. Pour chaque déclaration factuelle, privilégiez les sources primaires et ne rapportez que des informations vérifiables. Vérifiez les détails contradictoires et indiquez l'incertitude plutôt que d'inventer des faits. Ne présentez pas le langage marketing comme preuve sans soutien indépendant ou technique.",
                 product_compliance: "Allégations de conformité des produits : Évitez si possible de mentionner le marquage CE dans les textes de boutique en ligne ou les descriptions de produits. N'utilisez jamais des expressions telles que « certifié CE » ou « approuvé CE », et ne laissez jamais entendre qu'un contrôle ou une certification indépendante a eu lieu sur la seule base du marquage CE. Si le marquage CE doit être mentionné, utilisez uniquement « marqué CE » ou « avec marquage CE » ; ne le présentez pas comme un label de qualité. N'utilisez le terme « certifié » que si une véritable certification par un organisme indépendant est vérifiée pour ce produit précis et son champ d'application. Ne mentionnez une ABE ou un Teilegutachten que si leur existence et leur applicabilité à ce produit précis sont vérifiées. N'inventez et ne déduisez aucune homologation, certification, essai ou allégation de conformité ; omettez toute information incertaine.",
-                blog_citations: "Sources : Ajoutez une courte section 'Sources' avec les titres de page exacts et les URL utilisées. Faites la distinction entre les sources officielles des vendeurs et les sources indépendantes. Ne citez pas les pages de résultats des moteurs de recherche ou les forums non soutenus comme preuves.",
-                geo_bullets: [
-                    "Assurez-vous que le contenu est structuré avec des questions claires en H2/H3 qui imitent les requêtes des utilisateurs.",
-                    "Priorisez une réponse directe dans la première phrase de chaque section.",
-                    "Citez des sources crédibles ou des statistiques lorsque cela est possible pour augmenter l'autorité."
-                ],
-                meta_task: "Générez 3 variations de titres de page (maximum 60 caractères) et de descriptions meta (maximum 155 caractères). Rendez-les accrocheurs, riches en mots-clés et précis.",
-                serp_task: "Rédigez un paragraphe de 40 à 50 mots spécifiquement conçu pour remporter un extrait en vedette (position zéro) pour le mot-clé principal.",
-                schema_task: "Fournissez un code JSON-LD valide pour un schéma 'Article' ou 'FAQPage' pertinent pour ce sujet.",
                 code_export: "Placez les métadonnées, le texte SERP et les sources dans des blocs de code ```text séparés et prêts à copier ; placez le JSON-LD dans un bloc de code ```json. Ajoutez une courte étiquette en texte brut avant chaque livrable. Ne placez pas l'article de blog dans un bloc de code. Affichez l'article directement en Markdown rendu, avec un titre H1 clair, des titres H2/H3 descriptifs, des paragraphes courts et lisibles, et des listes à puces Markdown uniquement lorsqu'elles améliorent la clarté. Rédigez des paragraphes complets et équilibrés, adaptés à une mise en page justifiée. N'utilisez ni HTML, ni tableaux, ni texte en gras ou en italique, ni liens formatés dans l'article. Indiquez les sources avec leurs URL directes. N'ajoutez aucune explication au-delà des livrables demandés."
             },
             es: {
                 role: "Actúa como redactor experto de contenidos, especialista en SEO y estratega de GEO.",
-                task: "Tu tarea es generar metadatos optimizados, fragmentos de SERP y contenido de blog de alta calidad.",
-                context: "Necesito posicionarme para el siguiente tema y palabras clave.",
-                geo_instruction: "Céntrate en la 'Optimización de Motores de Respuesta'. Crea definiciones concisas y fácticas (40-60 palabras).",
                 tone_instruction: "Escribe con el siguiente tono:",
                 audience_instruction: "Público objetivo:",
                 lang_instruction: "IMPORTANTE: Escribe todas las salidas estrictamente en Español. No traduzcas la salida a ningún otro idioma.",
@@ -239,29 +447,14 @@
                 // Blog Specifics ES
                 blog_header: "GENERACIÓN DE POST PARA BLOG",
                 blog_task: "Escribe un artículo de blog basado en el tema y las palabras clave proporcionadas. El artículo debe informar a los lectores, demostrar sus afirmaciones y ayudar al cliente a tomar una decisión segura de compra o uso.",
-                blog_length: "Longitud: Aproximadamente 400 a 600 palabras, con suficiente profundidad para explicar claramente el tema.",
                 blog_structure: "Estructura del artículo:\n- Comience con un primer párrafo que presente la marca o el tema del producto y explique por qué es relevante.\n- Desarrolle el artículo de forma natural, explicando las necesidades del lector y cómo el producto o tema puede responder a ellas. No nombre ni explique ningún método de redacción ni sus etapas.\n- Continúe con capítulos breves sobre especificaciones, aplicaciones, comparaciones u orientación experta cuando corresponda.\n- Cierre el artículo con una sección titulada «Cómo le ayuda» que resuma claramente las ventajas prácticas, económicas, de seguridad, comodidad o rendimiento.",
                 product_analysis: "Análisis de productos/artículos: Incluya una sección H2 específica que evalúe por separado cada producto, artículo o variante relevante. Para cada uno, use una lista Markdown concisa que indique: características principales verificadas; la ventaja práctica de cada característica; las aplicaciones, usuarios, condiciones o tareas para las que resulta más adecuado; y una breve justificación basada en hechos. Distinga claramente las características técnicas de las ventajas para el cliente. Si un dato no puede verificarse, omítalo o indique la incertidumbre en lugar de adivinar.",
                 blog_seo: "SEO: Integre naturalmente las palabras clave proporcionadas. No use saturación de palabras clave, afirmaciones no respaldadas ni especificaciones inventadas.",
-                blog_goal: "Objetivo: Un artículo de alto impacto y autoridad que responda directamente las preguntas del lector y pueda ser extraído fácilmente por motores de búsqueda de IA.",
-                blog_research: "Verificación de hechos en línea obligatoria: Verifique todas las marcas, datos del producto, especificaciones, compatibilidad, características, certificaciones, información de precios y conocimientos profesionales relevantes. Comience con las páginas oficiales del vendedor o fabricante, luego confirme y amplíe los hechos con al menos 2-3 fuentes de internet independientes y respetables, como documentación técnica, publicaciones comerciales reconocidas o distribuidores del fabricante. Para cada declaración fáctica, prefiera las fuentes primarias y reporte solo información que sea verificable. Verifique los detalles en conflicto y declare la incertidumbre en lugar de inventar hechos. No presente el lenguaje de marketing como prueba sin respaldo independiente o técnico.",
                 product_compliance: "Declaraciones sobre conformidad del producto: Evite mencionar el marcado CE en textos de tiendas online o descripciones de producto. Nunca use expresiones como «certificado CE» o «aprobado por la CE», ni sugiera que hubo pruebas o certificación independientes basándose únicamente en el marcado CE. Si es necesario mencionarlo, use solo «con marcado CE»; no lo presente como un sello de calidad. Use «certificado» únicamente cuando se haya verificado una certificación real de un organismo independiente para ese producto y alcance concretos. Mencione una ABE o un Teilegutachten solo si se han verificado su existencia y aplicabilidad a ese producto exacto. No invente ni dé por supuestas homologaciones, certificados, pruebas o declaraciones de conformidad; omita cualquier afirmación incierta.",
-                blog_citations: "Fuentes: Agregue una breve sección de 'Fuentes' con los títulos de página exactos y las URL utilizadas. Distinguir fuentes oficiales del vendedor de fuentes independientes. No cite páginas de resultados de motores de búsqueda o foros no respaldados como evidencia.",
-                geo_bullets: [
-                    "Asegúrese de que el contenido esté estructurado con preguntas claras en H2/H3 que imiten las consultas de los usuarios.",
-                    "Priorice una respuesta directa en la primera oración de cada sección.",
-                    "Cite fuentes creíbles o estadísticas cuando sea posible para aumentar la autoridad."
-                ],
-                meta_task: "Genere 3 variaciones de Títulos de Página (máximo 60 caracteres) y Descripciones Meta (máximo 155 caracteres). Hágalo atractivo, rico en palabras clave y preciso.",
-                serp_task: "Escriba un párrafo de 40-50 palabras diseñado específicamente para ganar un Fragmento Destacado (Posición Cero) para la palabra clave principal.",
-                schema_task: "Proporcione un código JSON-LD válido para uno esquema 'Article' o 'FAQPage' relevante para este tema.",
                 code_export: "Coloque los metadatos, el texto SERP y las fuentes en bloques de código ```text separados y listos para copiar; coloque JSON-LD en un bloque de código ```json. Añada una etiqueta breve en texto plano antes de cada entrega. No coloque el artículo del blog dentro de ningún bloque de código. Muestre el artículo directamente como Markdown renderizable, con un título H1 claro, encabezados H2/H3 descriptivos, párrafos breves y legibles, y listas con viñetas Markdown solo cuando mejoren la claridad. Use párrafos completos y equilibrados, adecuados para una maquetación de texto justificado. No use HTML, tablas, negrita, cursiva ni enlaces con formato en el artículo. Indique las fuentes con sus URL directas. No añada explicaciones aparte de las entregas solicitadas."
             },
             it: {
                 role: "Agisci come esperto Content Writer, specialista SEO e stratega GEO.",
-                task: "Il tuo compito è generare metadati ottimizzati, snippet SERP e contenuti blog di alta qualità.",
-                context: "Devo posizionarmi per il seguente argomento e parole chiave.",
-                geo_instruction: "Concentrati sulla 'Answer Engine Optimization'. Crea definizioni concise e fattuali.",
                 tone_instruction: "Scrivi con il seguente tono:",
                 audience_instruction: "Target di riferimento:",
                 lang_instruction: "IMPORTANTE: Scrivi tutti gli output rigorosamente in Italiano. Non tradurre l'output in nessun'altra lingua.",
@@ -281,29 +474,14 @@
                 // Blog Specifics IT
                 blog_header: "GENERAZIONE ARTICOLO BLOG",
                 blog_task: "Scrivi un articolo di blog basato sull'argomento e sulle parole chiave fornite. L'articolo deve informare i lettori, dimostrare le affermazioni e aiutare il cliente a prendere una decisione sicura di acquisto o utilizzo.",
-                blog_length: "Lunghezza: Circa 400-600 parole, con profondità sufficiente a spiegare chiaramente l'argomento.",
                 blog_structure: "Struttura dell'articolo:\n- Inizia con un primo paragrafo che presenti il brand o il tema del prodotto e spieghi perché è importante.\n- Sviluppa l'articolo in modo naturale, spiegando le esigenze del lettore e come il prodotto o l'argomento può rispondervi. Non nominare né spiegare metodi di scrittura o le loro fasi.\n- Prosegui con brevi capitoli su specifiche, applicazioni, confronti o consulenza professionale, quando pertinenti.\n- Concludi l'articolo con una sezione intitolata «Come ti aiuta» che riassuma chiaramente vantaggi pratici, economici, di sicurezza, comfort o prestazioni.",
                 product_analysis: "Analisi di prodotti/articoli: Inserisci una sezione H2 dedicata che valuti separatamente ogni prodotto, articolo o variante pertinente. Per ciascuno, usa un elenco Markdown conciso che riporti: caratteristiche principali verificate; il vantaggio pratico di ogni caratteristica; le applicazioni, gli utenti, le condizioni o le attività per cui è più adatto; e una breve motivazione basata su dati verificabili. Distingui chiaramente le caratteristiche tecniche dai vantaggi per il cliente. Se un dato non può essere verificato, omettilo o segnala l'incertezza invece di ipotizzarlo.",
                 blog_seo: "SEO: Inserisci naturalmente le parole chiave fornite. Evita keyword stuffing, affermazioni prive di prove e specifiche inventate.",
-                blog_goal: "Obiettivo: Un articolo autorevole e ad alto impatto che risponda direttamente alle domande del lettore e possa essere estratto facilmente dai motori di ricerca IA.",
-                blog_research: "Verifica dei fatti online obbligatoria: Verificare tutti i marchi, i dati sui prodotti, le specifiche, la compatibilità, le caratteristiche, le certificazioni, le informazioni sui prezzi e le conoscenze professionali pertinenti. Iniziare con le pagine ufficiali del venditore o del produttore, quindi confermare ed estendere i fatti con almeno 2-3 fonti internet rispettabili e indipendenti, come documentazione tecnica, pubblicazioni commerciali riconosciute o distributori del produttore. Per ogni affermazione fattuale, preferire fonti primarie e riportare solo informazioni verificabili. Controllare i dettagli in conflitto e dichiarare l'incertezza invece di inventare fatti. Non presentare il linguaggio di marketing come prova senza supporto indipendente o tecnico.",
                 product_compliance: "Dichiarazioni sulla conformità del prodotto: Evita, se possibile, di menzionare la marcatura CE nei testi del webshop o nelle descrizioni dei prodotti. Non usare mai espressioni come «certificato CE» o «approvato CE» e non suggerire che siano stati effettuati test o certificazioni indipendenti basandosi solo sulla marcatura CE. Se è necessario menzionare la CE, usa solo «con marcatura CE»; non presentarla come un marchio di qualità. Usa «certificato» solo quando una certificazione effettiva da parte di un organismo indipendente è verificata per quello specifico prodotto e ambito. Menziona un'ABE o un Teilegutachten solo se la loro esistenza e applicabilità a quello specifico prodotto sono verificate. Non inventare né presumere omologazioni, certificati, test o dichiarazioni di conformità; ometti le affermazioni incerte.",
-                blog_citations: "Fonti: Aggiungere una breve sezione 'Fonti' con i titoli esatti delle pagine e gli URL utilizzati. Distinguere le fonti ufficiali del venditore da quelle indipendenti. Non citare pagine di risultati dei motori di ricerca o forum non supportati come prove.",
-                geo_bullets: [
-                    "Assicurati che il contenuto sia strutturato con domande chiare in H2/H3 che imitano le query degli utenti.",
-                    "Dai priorità a una risposta diretta nella prima frase di ciascuna sezione.",
-                    "Cita fonti credibili o statistiche dove possibile per aumentare l'autorità."
-                ],
-                meta_task: "Genera 3 varianti di Titoli di Pagina (massimo 60 caratteri) e Descrizioni Meta (massimo 155 caratteri). Rendili accattivanti, ricchi di parole chiave e precisi.",
-                serp_task: "Scrivi un paragrafo di 40-50 parole specificamente progettato per vincere un Featured Snippet (Posizione Zero) per la parola chiave principale.",
-                schema_task: "Fornisci un codice JSON-LD valido per uno schema 'Article' o 'FAQPage' pertinente a questo argomento.",
                 code_export: "Inserisci metadati, testo SERP e fonti in blocchi di codice ```text separati e pronti da copiare; inserisci il JSON-LD in un blocco di codice ```json. Aggiungi una breve etichetta in testo semplice prima di ogni contenuto. Non inserire l'articolo del blog in un blocco di codice. Mostra l'articolo direttamente come Markdown renderizzabile, con un titolo H1 chiaro, titoli H2/H3 descrittivi, paragrafi brevi e leggibili ed elenchi puntati Markdown solo quando migliorano la chiarezza. Usa paragrafi completi ed equilibrati, adatti a un'impaginazione con testo giustificato. Non usare HTML, tabelle, grassetto, corsivo o link formattati nell'articolo. Indica le fonti con URL diretti. Non aggiungere spiegazioni oltre ai contenuti richiesti."
             },
             pl: {
                 role: "Działaj jako ekspert Content Writer, specjalista SEO i strateg GEO.",
-                task: "Twoim zadaniem jest wygenerowanie zoptymalizowanych metadanych, fragmentów SERP i wysokiej jakości treści blogowych.",
-                context: "Muszę uzyskać ranking dla następującego tematu i słów kluczowych. Wykorzystaj te informacje, aby stworzyć kompleksowy prompt, który poprowadzi AI do produkcji treści przyjaznych SEO, a także zoptymalizowanych pod kątem silników odpowiedzi (GEO).",
-                geo_instruction: "Skup się na 'Optymalizacji pod kątem silników odpowiedzi'. Twórz zwięzłe, rzeczowe definicje. (40-60 słów)",
                 tone_instruction: "Pisz w następującym tonie:",
                 audience_instruction: "Grupa docelowa:",
                 lang_instruction: "WAŻNE: Pisz wszystkie wyniki ściśle w języku polskim. Nie tłumacz wyników na żaden inny język.",
@@ -323,372 +501,557 @@
                 // Blog Specifics PL
                 blog_header: "GENEROWANIE WPISU NA BLOGA",
                 blog_task: "Napisz wpis na blogu na podstawie podanego tematu i słów kluczowych. Artykuł musi informować czytelników, potwierdzać swoje twierdzenia i pomagać klientowi podjąć pewną decyzję zakupową lub użytkową.",
-                blog_length: "Długość: około 400-600 słów, z wystarczającą głębią, aby jasno wyjaśnić temat.",
                 blog_structure: "Struktura artykułu:\n- Rozpocznij od pierwszego akapitu, który przedstawia markę lub temat produktu i wyjaśnia, dlaczego jest istotny.\n- Rozwijaj artykuł w naturalny sposób, wyjaśniając potrzeby czytelnika oraz to, jak produkt lub temat może na nie odpowiadać. Nie wymieniaj ani nie objaśniaj żadnej metody pisania ani jej etapów.\n- Następnie dodaj zwięzłe rozdziały dotyczące specyfikacji, zastosowań, porównań lub profesjonalnych wskazówek, jeśli są istotne.\n- Zakończ artykuł sekcją Co zyskujesz, jasno podsumowującą praktyczne, finansowe, bezpieczeństwa, komfortu lub wydajnościowe korzyści dla klienta.",
                 product_analysis: "Analiza produktów/pozycji: Dodaj osobną sekcję H2, która ocenia oddzielnie każdy istotny produkt, pozycję lub wariant. Dla każdego z nich zastosuj zwięzłą listę Markdown obejmującą: zweryfikowane kluczowe cechy; praktyczną zaletę każdej cechy; zastosowania, użytkowników, warunki lub zadania, do których produkt nadaje się najlepiej; oraz krótkie, oparte na faktach uzasadnienie tego dopasowania. Wyraźnie odróżnij cechy techniczne od zalet dla klienta. Jeśli informacji nie można zweryfikować, pomiń ją lub zaznacz niepewność zamiast zgadywać.",
                 blog_seo: "SEO: Naturalnie wpleć podane słowa kluczowe. Nie stosuj upychania słów kluczowych, niepopartych twierdzeń ani wymyślonych specyfikacji.",
-                blog_goal: "Cel: Autorytatywny, wysokiej jakości artykuł, który bezpośrednio odpowiada na pytania czytelnika i może być łatwo wyodrębniany przez wyszukiwarki AI.",
-                blog_research: "Obowiązkowe sprawdzanie faktów online: Zweryfikuj wszystkie marki, dane produktów, specyfikacje, zgodność, cechy, certyfikaty, informacje o cenach i odpowiednią wiedzę fachową. Zacznij od oficjalnych stron dostawcy lub producenta, a następnie potwierdź i rozszerz fakty za pomocą co najmniej 2-3 niezależnych, renomowanych źródeł internetowych, takich jak dokumentacja techniczna, uznawane publikacje branżowe lub dystrybutorzy producenta. Dla każdego stwierdzenia faktograficznego preferuj źródła pierwotne i podawaj tylko informacje weryfikowalne. Sprawdź sprzeczne szczegóły i zgłoś niepewność, zamiast wymyślać fakty. Nie przedstawiaj języka marketingowego jako dowodu bez niezależnego lub technicznego wsparcia.",
                 product_compliance: "Oświadczenia dotyczące zgodności produktu: W miarę możliwości nie wspominaj o oznakowaniu CE w tekstach sklepu internetowego ani opisach produktów. Nigdy nie używaj określeń takich jak „certyfikowany CE” lub „zatwierdzony przez CE” ani nie sugeruj niezależnych badań lub certyfikacji wyłącznie na podstawie oznakowania CE. Jeśli trzeba wspomnieć o CE, użyj wyłącznie określenia „z oznakowaniem CE”; nie przedstawiaj go jako znaku jakości. Używaj słowa „certyfikowany” tylko wtedy, gdy rzeczywisty certyfikat niezależnej jednostki został potwierdzony dla tego konkretnego produktu i zakresu. Wspominaj o ABE lub Teilegutachten tylko wtedy, gdy ich istnienie i zastosowanie do tego konkretnego produktu zostały zweryfikowane. Nie wymyślaj ani nie zakładaj homologacji, certyfikatów, badań lub deklaracji zgodności; pomijaj niepewne twierdzenia.",
-                blog_citations: "Źródła: Dodaj krótką sekcję 'Źródła' z dokładnymi tytułami stron i użytymi adresami URL. Rozróżnij oficjalne źródła dostawcy od źródeł niezależnych. Nie cytuj stron wyników wyszukiwania ani niepopartych forów jako dowodów.",
-                geo_bullets: [
-                    "Upewnij się, że treść jest strukturalnie uporządkowana z wyraźnymi pytaniami H2/H3, które naśladują zapytania użytkowników.",
-                    "Priorytetowo traktuj bezpośrednią odpowiedź w pierwszym zdaniu każdej sekcji.",
-                    "Cytuj wiarygodne źródła lub statystyki, gdy to możliwe, aby zwiększyć autorytet."
-                ],
-                meta_task: "Wygeneruj 3 warianty Tytułów Stron (maksymalnie 60 znaków) i Opisów Meta (maksymalnie 155 znaków). Niech będą chwytliwe, bogate w słowa kluczowe i dokładne.",
-                serp_task: "Napisz akapit o długości 40-50 słów, zaprojektowany specjalnie w celu zdobycia Wyróżnionego Fragmentu (Pozycja Zero) dla głównego słowa kluczowego.",
-                schema_task: "Podaj ważny kod JSON-LD dla schematu 'Article' lub 'FAQPage' odpowiedniego dla tego tematu.",
                 code_export: "Umieść metadane, tekst SERP i źródła w osobnych, gotowych do skopiowania blokach kodu ```text; umieść JSON-LD w bloku kodu ```json. Przed każdym elementem dodaj krótką etykietę zapisaną zwykłym tekstem. Nie umieszczaj artykułu blogowego w bloku kodu. Wyświetl artykuł bezpośrednio jako renderowany Markdown: z wyraźnym tytułem H1, opisowymi nagłówkami H2/H3, krótkimi i czytelnymi akapitami oraz listami punktowanymi Markdown tylko wtedy, gdy poprawiają czytelność. Stosuj pełne, wyważone akapity odpowiednie do układu tekstu wyjustowanego. Nie używaj w artykule HTML, tabel, pogrubienia, kursywy ani formatowanych linków. Źródła podaj jako bezpośrednie adresy URL. Nie dodawaj wyjaśnień poza wymaganymi elementami."
             }
         };
 
-        const App = () => {
-            const [outputLang, setOutputLang] = useState('en');
-            const [selectedFramework, setSelectedFramework] = useState('AIDA');
-            const [inputs, setInputs] = useState({
-                topic: '',
-                keywords: '',
-                audience: '',
-                competitors: '',
-                tone: 'Professional, Authoritative, yet Accessible',
-                enableGEO: true,
-                enableSchema: false,
-                enableMeta: true,
-                enableSerp: true,
-                enableBlog: true // New State
-            });
-            const [generatedPrompt, setGeneratedPrompt] = useState('');
-            const [copySuccess, setCopySuccess] = useState(false);
-            const [theme, setTheme] = useState('day'); // 'day' or 'night'
-
-            // toggle dark class on <html>
-            useEffect(() => {
-                if (theme === 'night') {
-                    document.documentElement.classList.add('dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                }
-            }, [theme]);
-
-            // Update Prompt whenever inputs or language change
-            useEffect(() => {
-                buildPrompt();
-            }, [inputs, outputLang, selectedFramework]);
-
-            const handleInputChange = (e) => {
-                const { name, value, type, checked } = e.target;
-                setInputs(prev => ({
-                    ...prev,
-                    [name]: type === 'checkbox' ? checked : value
-                }));
-            };
-
-            const buildPrompt = () => {
-                const { topic, keywords, audience, competitors, tone, enableGEO, enableSchema, enableMeta, enableSerp, enableBlog } = inputs;
-                const tmpl = PROMPT_TEMPLATES[outputLang];
-                
-                // Use English placeholder if empty, but user inputs are preserved
-                const _topic = topic || "[TOPIC]";
-                const _keywords = keywords || "[KEYWORDS]";
-                
-                let promptParts = [];
-
-                // 1. Role & Core Task (Translated)
-                promptParts.push(`### ROLE\n${tmpl.role}\n${tmpl.lang_instruction}\n`);
-
-                // 2. Context / Data Inputs
-                promptParts.push(`### CONTEXT\n${tmpl.context}`);
-                promptParts.push(`- ${tmpl.lbl_topic}: ${_topic}`);
-                if (keywords) promptParts.push(`- ${tmpl.lbl_keywords}: ${_keywords}`);
-                if (audience) promptParts.push(`- ${tmpl.audience_instruction} ${audience}`);
-                if (competitors) promptParts.push(`- ${tmpl.lbl_competitors}: ${competitors}`);
-                if (tone) promptParts.push(`- ${tmpl.tone_instruction} ${tone}`);
-                
-                // 3. GEO Specifics
-                if (enableGEO) {
-                    promptParts.push(`\n### GEO (GENERATIVE ENGINE OPTIMIZATION) STRATEGY\n${tmpl.geo_instruction}`);
-                    (tmpl.geo_bullets || []).forEach((bullet) => promptParts.push(`- ${bullet}`));
-                }
-
-                // Research and source verification apply to every factual deliverable
-                promptParts.push(`\n### SOURCE VERIFICATION\n${tmpl.blog_research}`);
-                promptParts.push(`- ${tmpl.blog_citations}`);
-                promptParts.push(`\n### PRODUCT COMPLIANCE CLAIMS\n${tmpl.product_compliance}`);
-
-                // 4. Output Requirements
-                promptParts.push(`\n### TASK & OUTPUTS`);
-                
-                let stepCounter = 1;
-
-                if (enableMeta) {
-                    promptParts.push(`${stepCounter}. **Meta Data**: ${tmpl.meta_task}`);
-                    stepCounter++;
-                }
-                
-                if (enableSerp) {
-                    promptParts.push(`${stepCounter}. **SERP Snippet Optimization**: ${tmpl.serp_task}`);
-                    stepCounter++;
-                }
-
-                if (enableSchema) {
-                    promptParts.push(`${stepCounter}. **Schema Markup**: ${tmpl.schema_task}`);
-                    stepCounter++;
-                }
-
-                // 5. Blog Post Section (If checked)
-                if (enableBlog) {
-                    promptParts.push(`\n### ${tmpl.blog_header}`);
-                    promptParts.push(tmpl.blog_task);
-                    promptParts.push(`**Constraints & Formatting:**`);
-                    promptParts.push(`- ${tmpl.blog_length}`);
-                    promptParts.push(`- ${tmpl.blog_structure}`);
-                    promptParts.push(`- ${tmpl.product_analysis}`);
-                    promptParts.push(`- ${tmpl.frameworks[selectedFramework].instruction}`);
-                    promptParts.push(`- ${tmpl.blog_seo}`);
-                    promptParts.push(`- ${tmpl.tone_instruction} ${tone}`);
-                    promptParts.push(`- ${tmpl.blog_goal}`);
-                }
-
-                // 6. Final Formatting
-                promptParts.push(`\n${tmpl.format}`);
-                promptParts.push(`- ${tmpl.code_export}`);
-                if(outputLang !== 'en') promptParts.push(`- ${tmpl.lang_instruction}`);
-
-                setGeneratedPrompt(promptParts.join('\n'));
-            };
-
-            const copyToClipboard = () => {
-                const textArea = document.createElement("textarea");
-                textArea.value = generatedPrompt;
-                document.body.appendChild(textArea);
-                textArea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textArea);
-                setCopySuccess(true);
-                setTimeout(() => setCopySuccess(false), 2000);
-            };
-
-            const currentFramework = PROMPT_TEMPLATES[outputLang].frameworks[selectedFramework];
-
-            return (
-                <div className="min-h-screen p-3 md:p-5 flex flex-col items-center justify-center relative bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
-                    
-                    {/* theme switch button */}
-                    <button
-                        onClick={() => setTheme(theme === 'day' ? 'night' : 'day')}
-                        aria-label="Toggle theme"
-                        className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 shadow hover:scale-105 transition text-sm">
-                        <i className={`fa-solid ${theme === 'day' ? 'fa-sun' : 'fa-moon'}`}></i>
-                    </button>
-
-                    <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-                        
-                        {/* LEFT COLUMN - INPUTS */}
-                        <div className="glass-panel rounded-xl shadow-lg p-4 md:p-5 animate-fade-in flex flex-col gap-3.5">
-                            <div className="border-b border-gray-200 dark:border-gray-700 pb-2.5">
-                                <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                                    <i className="fa-solid fa-layer-group text-blue-600"></i>
-                                    Prompt Canvas
-                                </h1>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Configure your advanced SEO/GEO & Content prompt.</p>
-                            </div>
-
-                            {/* Language Selector */}
-                            <div>
-                                <label className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">{UI_LABELS.langTitle}</label>
-                                <div className="flex flex-wrap gap-1.5">
-                                    {['en', 'de', 'fr', 'es', 'pl', 'it'].map((lang) => (
-                                        <button
-                                            key={lang}
-                                            onClick={() => setOutputLang(lang)}
-                                            className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${
-                                                outputLang === lang 
-                                                ? 'bg-blue-600 text-white shadow-sm' 
-                                                : 'bg-white dark:bg-gray-700 text-slate-600 dark:text-gray-200 border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'
-                                            }`}
-                                        >
-                                            {lang.toUpperCase()}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Form Fields */}
-                            <div className="space-y-2.5">
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">{UI_LABELS.topic}</label>
-                                    <input 
-                                        type="text" 
-                                        name="topic"
-                                        value={inputs.topic}
-                                        onChange={handleInputChange}
-                                        placeholder="e.g. THOR motocross gear"
-                                        className="w-full px-2.5 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">{UI_LABELS.keywords}</label>
-                                    <textarea 
-                                        name="keywords"
-                                        value={inputs.keywords}
-                                        onChange={handleInputChange}
-                                        placeholder="e.g. MIPS motocross helmet, off-road helmet, impact protection"
-                                        className="w-full px-2.5 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all h-14 resize-none"
-                                    />
-                                </div>
-
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">{UI_LABELS.audience}</label>
-                                        <input 
-                                            type="text" 
-                                            name="audience"
-                                            value={inputs.audience}
-                                            onChange={handleInputChange}
-                                            placeholder="e.g. Motocross riders, off-road enthusiasts"
-                                            className="w-full px-2.5 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">{UI_LABELS.competitors}</label>
-                                        <input 
-                                            type="text" 
-                                            name="competitors"
-                                            value={inputs.competitors}
-                                            onChange={handleInputChange}
-                                            placeholder="e.g. Fox Racing, Alpinestars"
-                                            className="w-full px-2.5 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none"
-                                        />
-                                    </div>
-                                </div>
-                                
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">{UI_LABELS.tone}</label>
-                                    <input 
-                                        type="text" 
-                                        name="tone"
-                                        value={inputs.tone}
-                                        onChange={handleInputChange}
-                                        className="w-full px-2.5 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label htmlFor="writingFramework" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">{PROMPT_TEMPLATES[outputLang].framework_label}</label>
-                                    <div className="grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-2.5 items-start">
-                                        <select
-                                            id="writingFramework"
-                                            value={selectedFramework}
-                                            onChange={(e) => setSelectedFramework(e.target.value)}
-                                            className="w-full px-2.5 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 outline-none"
-                                        >
-                                            {['AIDA', 'PAS', 'BAB', 'AIDAR', 'FAB'].map((framework) => (
-                                                <option key={framework} value={framework}>{framework}</option>
-                                            ))}
-                                        </select>
-                                        <div className="rounded-lg border border-gray-200 dark:border-gray-600 bg-white/70 dark:bg-gray-700/70 px-2.5 py-1.5">
-                                            <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs text-slate-700 dark:text-slate-200">
-                                                {currentFramework.stages.map(([letter, stage], index) => (
-                                                    <span key={`${letter}-${index}`}><strong className="text-blue-700 dark:text-blue-300">{letter}</strong> {stage}</span>
-                                                ))}
-                                            </div>
-                                            <p className="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">{currentFramework.fit}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Toggles */}
-                            <div className="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl space-y-2 border border-slate-100 dark:border-slate-700">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                    <label className="flex items-center space-x-2 cursor-pointer">
-                                        <input type="checkbox" name="enableGEO" checked={inputs.enableGEO} onChange={handleInputChange} className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 shrink-0" />
-                                        <span className="text-xs text-slate-700 dark:text-slate-200 font-medium">{UI_LABELS.geo}</span>
-                                    </label>
-                                    <label className="flex items-center space-x-2 cursor-pointer">
-                                        <input type="checkbox" name="enableMeta" checked={inputs.enableMeta} onChange={handleInputChange} className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 shrink-0" />
-                                        <span className="text-xs text-slate-700 dark:text-slate-200 font-medium">{UI_LABELS.meta}</span>
-                                    </label>
-                                    <label className="flex items-center space-x-2 cursor-pointer">
-                                        <input type="checkbox" name="enableSerp" checked={inputs.enableSerp} onChange={handleInputChange} className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 shrink-0" />
-                                        <span className="text-xs text-slate-700 dark:text-slate-200 font-medium">{UI_LABELS.serp}</span>
-                                    </label>
-                                    <label className="flex items-center space-x-2 cursor-pointer">
-                                        <input type="checkbox" name="enableSchema" checked={inputs.enableSchema} onChange={handleInputChange} className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 shrink-0" />
-                                        <span className="text-xs text-slate-700 dark:text-slate-200 font-medium">{UI_LABELS.schema}</span>
-                                    </label>
-                                </div>
-                                <div className="border-t border-slate-200 dark:border-slate-700 pt-2">
-                                    <label className="flex items-center space-x-2 cursor-pointer bg-white dark:bg-slate-700/60 px-2.5 py-2 rounded-lg border border-blue-100 dark:border-blue-800/60 shadow-sm hover:border-blue-300 transition-colors">
-                                        <input type="checkbox" name="enableBlog" checked={inputs.enableBlog} onChange={handleInputChange} className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 shrink-0" />
-                                        <span className="text-xs sm:text-sm text-blue-900 dark:text-blue-200 font-bold">{UI_LABELS.blog}</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                        </div>
-
-                        {/* RIGHT COLUMN - PREVIEW */}
-                        <div className="flex flex-col gap-3">
-                             <div className="glass-panel rounded-xl shadow-lg flex flex-col overflow-hidden h-[360px] lg:h-[390px]">
-                                <div className="bg-white/95 dark:bg-gray-800/95 px-3.5 py-2.5 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center gap-2 shrink-0">
-                                    <span className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">Generated Prompt Preview</span>
-                                    <div className="flex items-center gap-2.5">
-                                        <div className="flex items-center gap-1.5">
-                                            <div className={`w-2 h-2 rounded-full ${inputs.topic ? 'bg-green-500' : 'bg-orange-400 animate-pulse'}`}></div>
-                                            <span className="text-[11px] text-slate-400 dark:text-slate-500">{inputs.topic ? 'Ready to copy' : 'Waiting for input...'}</span>
-                                        </div>
-                                        <button
-                                            onClick={copyToClipboard}
-                                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-colors shadow-sm ${
-                                                copySuccess ? 'bg-green-500 hover:bg-green-600' : 'bg-blue-600 hover:bg-blue-700'
-                                            }`}
-                                        >
-                                            {copySuccess ? (
-                                                <>
-                                                    <i className="fa-solid fa-check"></i>
-                                                    Copied!
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <i className="fa-regular fa-copy"></i>
-                                                    {UI_LABELS.copy}
-                                                </>
-                                            )}
-                                        </button>
-                                    </div>
-                                </div>
-                                <div className="flex-1 min-h-0 overflow-y-scroll prompt-scroll p-3.5 bg-white dark:bg-slate-900 text-gray-800 dark:text-gray-300 font-mono text-xs leading-relaxed whitespace-pre-wrap">
-                                    {generatedPrompt}
-                                </div>
-                             </div>
-                             
-                             {/* Tip Card */}
-                             <div className="bg-blue-50 dark:bg-blue-900/40 border border-blue-100 dark:border-blue-800 rounded-xl p-3 flex gap-3 items-start">
-                                <div className="bg-blue-100 dark:bg-blue-800 p-1.5 rounded-lg text-blue-600 dark:text-blue-300 text-xs shrink-0">
-                                    <i className="fa-solid fa-lightbulb"></i>
-                                </div>
-                                <div>
-                                    <h4 className="font-bold text-blue-900 dark:text-blue-200 text-xs">Pro Tips for GEO & Blogs</h4>
-                                    <ul className="text-blue-800 dark:text-blue-300 text-[11px] mt-1 list-disc list-inside space-y-0.5 leading-snug">
-                                        <li>Include <strong>LSI Keywords</strong> in the secondary keywords field so the AI writes naturally without keyword stuffing; this boosts GEO ranking.</li>
-                                        <li>Be explicit in your tone and audience inputs – clear direction yields more accurate, brand‑aligned content.</li>
-                                        <li>When generating schema, choose <code>FAQPage</code> for question‑answer formats; it increases the chance of rich results.</li>
-                                        <li>Keep prompts concise but thorough; too much fluff can confuse the model and dilute SEO focus.</li>
-                                    </ul>
-                                </div>
-                             </div>
-                        </div>
-
-                    </div>
-                </div>
-            );
+        const CURRENT_GUIDANCE = {
+            en: {
+                headers: { principles: "PEOPLE-FIRST SEO & AI SEARCH PRINCIPLES", evidence: "EVIDENCE & EDITORIAL CONTROL", tasks: "DELIVERABLES", compliance: "EU PRODUCT & VEHICLE COMPLIANCE", technical: "TECHNICAL DISCOVERY & MEASUREMENT" },
+                labels: { intent: "Search intent", contentType: "Content type", evidence: "Original evidence or first-hand experience", expertise: "Author/reviewer expertise", media: "Available original media" },
+                geo: "Treat visibility in generative search as an extension of foundational SEO. Write for people first and make useful claims easy to understand and verify. Do not use unsupported GEO hacks, force content chunking, or promise inclusion in AI answers.",
+                geoBullets: ["Use descriptive H2/H3 headings based on reader needs; use question headings only when natural.", "Give a concise standalone answer where it helps the reader, without forcing every section into the same pattern.", "Add unique experience, evidence, examples, images, or video where available and support material claims with sources."],
+                peopleFirst: "Create non-commodity content for the stated audience and purpose. Add original analysis or experience instead of merely summarizing existing pages. The reader should be able to complete the intended task without searching again.",
+                sourceProtocol: "Use only sources actually accessed during this run. Prefer primary sources for material facts and add independent confirmation where it improves trust. Produce a claim ledger with: claim; exact page title and URL; source type; publication or update date when available; and confidence. Never invent a citation. Surface conflicts and unverifiable claims for human review.",
+                editorial: "Require a named human fact-check and editorial review before publication. Keep authorship accurate. Recommend an AI-assistance disclosure when readers would reasonably want to know how the content was produced.",
+                metadata: "Generate 3 concise, unique, accurate page-title and meta-description variations. Treat common display lengths as preview targets, not hard ranking limits, and flag likely truncation.",
+                answer: "Write a concise, self-contained answer candidate for the main user question when appropriate. Do not promise or imply that it will win a featured snippet.",
+                schema: "Select only a currently supported structured-data type that matches content visible on the page. Do not recommend FAQPage for Google rich results. Return valid JSON-LD plus a short validation checklist.",
+                depth: "Use the depth needed to satisfy the reader's intent; do not target a word count merely for SEO.",
+                goal: "Produce original, useful, evidence-led content without relying on search-engine-first formulas.",
+                media: "Recommend useful original images, diagrams, tables, demonstrations, or video only where they improve comprehension or prove experience. Include descriptive alt-text guidance.",
+                technical: "Provide a concise checklist covering crawlability, indexability, snippet eligibility, robots controls, canonicalization, internal links, structured-data validation, OAI-SearchBot access where ChatGPT search visibility is desired, and IndexNow where supported. Add a measurement plan using Google Search Console generative-AI reports and Bing Webmaster Tools AI Performance; do not treat citations as rankings."
+            },
+            de: {
+                headers: { principles: "NUTZERORIENTIERTE SEO- & KI-SUCHPRINZIPIEN", evidence: "BELEGE & REDAKTIONELLE KONTROLLE", tasks: "ERGEBNISSE", compliance: "EU-PRODUKT- & FAHRZEUGKONFORMITÄT", technical: "TECHNISCHE AUFFINDBARKEIT & MESSUNG" },
+                labels: { intent: "Suchintention", contentType: "Inhaltstyp", evidence: "Eigene Belege oder Erfahrung", expertise: "Fachkompetenz von Autor/Prüfer", media: "Verfügbare eigene Medien" },
+                geo: "Behandeln Sie die Sichtbarkeit in generativen Suchsystemen als Erweiterung grundlegender SEO. Schreiben Sie zuerst für Menschen, machen Sie Aussagen verständlich und überprüfbar und versprechen Sie keine Aufnahme in KI-Antworten.",
+                geoBullets: ["Verwenden Sie beschreibende H2/H3-Überschriften nach Leserbedarf; Fragen nur, wenn sie natürlich passen.", "Geben Sie eine kurze, eigenständige Antwort, wenn sie dem Leser hilft, ohne jeden Abschnitt gleich zu gestalten.", "Nutzen Sie eigene Erfahrung, Belege, Beispiele, Bilder oder Videos und belegen Sie wesentliche Aussagen."],
+                peopleFirst: "Erstellen Sie eigenständige Inhalte für die angegebene Zielgruppe und den Zweck. Ergänzen Sie eigene Analysen oder Erfahrungen, statt vorhandene Seiten nur zusammenzufassen. Der Leser soll sein Ziel ohne weitere Suche erreichen können.",
+                sourceProtocol: "Verwenden Sie nur Quellen, die in diesem Durchlauf tatsächlich aufgerufen wurden. Bevorzugen Sie Primärquellen und ergänzen Sie unabhängige Bestätigung, wenn sie das Vertrauen erhöht. Erstellen Sie ein Behauptungsprotokoll mit Aussage, exaktem Seitentitel und URL, Quellentyp, Veröffentlichungs- oder Aktualisierungsdatum und Sicherheit. Erfinden Sie keine Quellen; kennzeichnen Sie Konflikte und ungeklärte Aussagen für die menschliche Prüfung.",
+                editorial: "Verlangen Sie vor der Veröffentlichung eine namentlich zugeordnete menschliche Fakten- und Redaktionsprüfung. Machen Sie die Urheberschaft korrekt sichtbar und empfehlen Sie einen Hinweis auf KI-Unterstützung, wenn Leser diesen vernünftigerweise erwarten.",
+                metadata: "Erstellen Sie 3 prägnante, eindeutige und korrekte Varianten für Seitentitel und Meta-Beschreibung. Behandeln Sie übliche Anzeigelängen als Vorschauwerte, nicht als feste Ranking-Grenzen, und kennzeichnen Sie mögliche Kürzungen.",
+                answer: "Formulieren Sie bei Bedarf eine kurze, eigenständige Antwort auf die Hauptfrage. Versprechen oder behaupten Sie nicht, damit ein Featured Snippet zu gewinnen.",
+                schema: "Wählen Sie nur einen aktuell unterstützten Structured-Data-Typ, der mit sichtbaren Seiteninhalten übereinstimmt. Empfehlen Sie FAQPage nicht für Google-Rich-Results. Geben Sie gültiges JSON-LD und eine kurze Validierungscheckliste aus.",
+                depth: "Nutzen Sie die Tiefe, die zur Erfüllung der Suchintention nötig ist; streben Sie keine Wortzahl nur für SEO an.",
+                goal: "Erstellen Sie originelle, nützliche und belegte Inhalte ohne suchmaschinenorientierte Formeln.",
+                media: "Empfehlen Sie eigene Bilder, Diagramme, Tabellen, Demonstrationen oder Videos nur, wenn sie Verständnis oder Erfahrung belegen. Ergänzen Sie Hinweise für beschreibende Alternativtexte.",
+                technical: "Erstellen Sie eine kurze Checkliste für Crawlbarkeit, Indexierbarkeit, Snippet-Eignung, Robots-Steuerung, Canonicalisierung, interne Links, Structured-Data-Validierung, OAI-SearchBot-Zugriff für gewünschte ChatGPT-Sichtbarkeit und IndexNow, wo unterstützt. Ergänzen Sie einen Messplan mit den Berichten zu generativer KI in Google Search Console und AI Performance in Bing Webmaster Tools; Zitate sind keine Rankings."
+            },
+            fr: {
+                headers: { principles: "PRINCIPES SEO ET RECHERCHE IA CENTRÉS SUR L'UTILISATEUR", evidence: "PREUVES ET CONTRÔLE ÉDITORIAL", tasks: "LIVRABLES", compliance: "CONFORMITÉ PRODUITS ET VÉHICULES UE", technical: "DÉCOUVERTE TECHNIQUE ET MESURE" },
+                labels: { intent: "Intention de recherche", contentType: "Type de contenu", evidence: "Preuves originales ou expérience directe", expertise: "Expertise de l'auteur/réviseur", media: "Médias originaux disponibles" },
+                geo: "Considérez la visibilité dans la recherche générative comme une extension du SEO fondamental. Écrivez d'abord pour les personnes, rendez les affirmations utiles compréhensibles et vérifiables, sans promettre une inclusion dans les réponses IA.",
+                geoBullets: ["Utilisez des titres H2/H3 descriptifs fondés sur les besoins du lecteur ; des questions uniquement lorsqu'elles sont naturelles.", "Donnez une réponse autonome et concise lorsqu'elle aide le lecteur, sans imposer le même schéma à chaque section.", "Ajoutez expérience originale, preuves, exemples, images ou vidéos disponibles et sourcez les affirmations importantes."],
+                peopleFirst: "Créez un contenu non générique pour le public et l'objectif indiqués. Ajoutez une analyse ou une expérience originale au lieu de simplement résumer d'autres pages. Le lecteur doit pouvoir accomplir son objectif sans relancer une recherche.",
+                sourceProtocol: "N'utilisez que les sources réellement consultées pendant cette exécution. Privilégiez les sources primaires pour les faits importants et ajoutez une confirmation indépendante lorsqu'elle améliore la confiance. Produisez un registre des affirmations avec affirmation, titre exact et URL, type de source, date et niveau de confiance. N'inventez jamais de citation ; signalez les conflits et incertitudes pour révision humaine.",
+                editorial: "Exigez une vérification factuelle et éditoriale humaine attribuée avant publication. Gardez une attribution exacte et recommandez une divulgation de l'assistance IA lorsque les lecteurs peuvent raisonnablement l'attendre.",
+                metadata: "Générez 3 variantes concises, uniques et exactes de titre et de méta-description. Traitez les longueurs d'affichage usuelles comme des objectifs d'aperçu, non comme des limites de classement, et signalez les coupures probables.",
+                answer: "Rédigez, si pertinent, une réponse concise et autonome à la question principale. Ne promettez pas qu'elle remportera un extrait optimisé.",
+                schema: "Choisissez uniquement un type de données structurées actuellement pris en charge et conforme au contenu visible. Ne recommandez pas FAQPage pour les résultats enrichis Google. Fournissez un JSON-LD valide et une courte liste de validation.",
+                depth: "Utilisez la profondeur nécessaire pour satisfaire l'intention du lecteur ; ne visez pas un nombre de mots uniquement pour le SEO.",
+                goal: "Produisez un contenu original, utile et étayé sans recourir à des formules destinées aux moteurs de recherche.",
+                media: "Recommandez des images, schémas, tableaux, démonstrations ou vidéos originaux uniquement s'ils améliorent la compréhension ou prouvent l'expérience. Ajoutez des conseils de texte alternatif descriptif.",
+                technical: "Fournissez une liste concise couvrant exploration, indexation, éligibilité aux extraits, règles robots, canonisation, liens internes, validation des données structurées, accès OAI-SearchBot si la visibilité ChatGPT est souhaitée et IndexNow si pris en charge. Ajoutez un plan de mesure via les rapports IA de Google Search Console et AI Performance de Bing ; les citations ne sont pas un classement."
+            },
+            es: {
+                headers: { principles: "PRINCIPIOS SEO Y BÚSQUEDA IA CENTRADOS EN LAS PERSONAS", evidence: "EVIDENCIA Y CONTROL EDITORIAL", tasks: "ENTREGABLES", compliance: "CONFORMIDAD DE PRODUCTOS Y VEHÍCULOS DE LA UE", technical: "DESCUBRIMIENTO TÉCNICO Y MEDICIÓN" },
+                labels: { intent: "Intención de búsqueda", contentType: "Tipo de contenido", evidence: "Pruebas originales o experiencia directa", expertise: "Experiencia del autor/revisor", media: "Medios originales disponibles" },
+                geo: "Trata la visibilidad en la búsqueda generativa como una extensión del SEO fundamental. Escribe primero para las personas, haz que las afirmaciones sean claras y verificables y no prometas inclusión en respuestas de IA.",
+                geoBullets: ["Use encabezados H2/H3 descriptivos según las necesidades del lector; preguntas solo cuando sean naturales.", "Ofrezca una respuesta breve e independiente cuando ayude al lector, sin forzar el mismo patrón en cada sección.", "Añada experiencia original, pruebas, ejemplos, imágenes o vídeo disponibles y respalde las afirmaciones relevantes."],
+                peopleFirst: "Cree contenido no genérico para el público y propósito indicados. Añada análisis o experiencia original en lugar de limitarse a resumir páginas existentes. El lector debe poder completar su objetivo sin volver a buscar.",
+                sourceProtocol: "Use solo fuentes consultadas realmente durante esta ejecución. Prefiera fuentes primarias para hechos relevantes y añada confirmación independiente cuando aumente la confianza. Produzca un registro de afirmaciones con afirmación, título exacto y URL, tipo de fuente, fecha y confianza. Nunca invente citas; señale conflictos e incertidumbres para revisión humana.",
+                editorial: "Exija una revisión humana identificada de hechos y edición antes de publicar. Mantenga la autoría exacta y recomiende divulgar la asistencia de IA cuando los lectores puedan esperarlo razonablemente.",
+                metadata: "Genere 3 variantes concisas, únicas y exactas de título y meta descripción. Trate las longitudes habituales como objetivos de vista previa, no límites de clasificación, y señale posibles truncamientos.",
+                answer: "Escriba, cuando corresponda, una respuesta breve e independiente a la pregunta principal. No prometa que ganará un fragmento destacado.",
+                schema: "Seleccione solo un tipo de datos estructurados actualmente compatible y coherente con el contenido visible. No recomiende FAQPage para resultados enriquecidos de Google. Devuelva JSON-LD válido y una breve lista de validación.",
+                depth: "Use la profundidad necesaria para satisfacer la intención del lector; no persiga un número de palabras solo por SEO.",
+                goal: "Produzca contenido original, útil y basado en pruebas sin recurrir a fórmulas orientadas al buscador.",
+                media: "Recomiende imágenes, diagramas, tablas, demostraciones o vídeo originales solo cuando mejoren la comprensión o demuestren experiencia. Incluya orientación para texto alternativo descriptivo.",
+                technical: "Proporcione una lista breve sobre rastreo, indexación, elegibilidad para snippets, controles robots, canonicalización, enlaces internos, validación de datos estructurados, acceso de OAI-SearchBot si se desea visibilidad en ChatGPT e IndexNow donde sea compatible. Añada medición con los informes de IA de Google Search Console y AI Performance de Bing; las citas no son rankings."
+            },
+            it: {
+                headers: { principles: "PRINCIPI SEO E RICERCA IA ORIENTATI ALLE PERSONE", evidence: "PROVE E CONTROLLO EDITORIALE", tasks: "CONTENUTI RICHIESTI", compliance: "CONFORMITÀ UE DI PRODOTTI E VEICOLI", technical: "SCOPERTA TECNICA E MISURAZIONE" },
+                labels: { intent: "Intento di ricerca", contentType: "Tipo di contenuto", evidence: "Prove originali o esperienza diretta", expertise: "Competenza di autore/revisore", media: "Media originali disponibili" },
+                geo: "Considera la visibilità nella ricerca generativa come un'estensione della SEO fondamentale. Scrivi prima di tutto per le persone, rendi le affermazioni chiare e verificabili e non promettere l'inclusione nelle risposte IA.",
+                geoBullets: ["Usa titoli H2/H3 descrittivi basati sulle esigenze del lettore; domande solo quando risultano naturali.", "Fornisci una risposta breve e autonoma quando aiuta il lettore, senza imporre lo stesso schema a ogni sezione.", "Aggiungi esperienza originale, prove, esempi, immagini o video disponibili e supporta le affermazioni importanti."],
+                peopleFirst: "Crea contenuti non generici per il pubblico e lo scopo indicati. Aggiungi analisi o esperienza originale invece di riassumere soltanto pagine esistenti. Il lettore deve poter raggiungere l'obiettivo senza cercare di nuovo.",
+                sourceProtocol: "Usa solo fonti effettivamente consultate durante questa esecuzione. Preferisci fonti primarie per i fatti importanti e aggiungi conferme indipendenti quando aumentano la fiducia. Produci un registro delle affermazioni con affermazione, titolo esatto e URL, tipo di fonte, data e livello di fiducia. Non inventare citazioni; segnala conflitti e incertezze per la revisione umana.",
+                editorial: "Richiedi una verifica umana nominativa dei fatti e una revisione editoriale prima della pubblicazione. Mantieni corretta l'attribuzione e raccomanda una dichiarazione sull'assistenza IA quando i lettori possono ragionevolmente aspettarsela.",
+                metadata: "Genera 3 varianti concise, uniche e accurate di titolo e meta description. Considera le lunghezze comuni obiettivi di anteprima, non limiti di ranking, e segnala i probabili troncamenti.",
+                answer: "Scrivi, quando opportuno, una risposta breve e autonoma alla domanda principale. Non promettere che vincerà un featured snippet.",
+                schema: "Seleziona solo un tipo di dati strutturati attualmente supportato e coerente con il contenuto visibile. Non raccomandare FAQPage per i rich result di Google. Fornisci JSON-LD valido e una breve checklist di validazione.",
+                depth: "Usa la profondità necessaria per soddisfare l'intento del lettore; non perseguire un conteggio di parole solo per la SEO.",
+                goal: "Produci contenuti originali, utili e basati su prove senza ricorrere a formule orientate ai motori di ricerca.",
+                media: "Raccomanda immagini, diagrammi, tabelle, dimostrazioni o video originali solo quando migliorano la comprensione o provano l'esperienza. Includi indicazioni per testi alternativi descrittivi.",
+                technical: "Fornisci una breve checklist su scansione, indicizzazione, idoneità agli snippet, controlli robots, canonicalizzazione, link interni, validazione dei dati strutturati, accesso OAI-SearchBot se si desidera visibilità in ChatGPT e IndexNow dove supportato. Aggiungi misurazione con i report IA di Google Search Console e AI Performance di Bing; le citazioni non sono ranking."
+            },
+            pl: {
+                headers: { principles: "SEO I WYSZUKIWANIE AI ZORIENTOWANE NA LUDZI", evidence: "DOWODY I KONTROLA REDAKCYJNA", tasks: "WYMAGANE REZULTATY", compliance: "ZGODNOŚĆ PRODUKTÓW I POJAZDÓW W UE", technical: "ODKRYWALNOŚĆ TECHNICZNA I POMIAR" },
+                labels: { intent: "Intencja wyszukiwania", contentType: "Typ treści", evidence: "Własne dowody lub doświadczenie", expertise: "Kompetencje autora/recenzenta", media: "Dostępne własne media" },
+                geo: "Traktuj widoczność w wyszukiwaniu generatywnym jako rozszerzenie podstawowego SEO. Pisz przede wszystkim dla ludzi, formułuj zrozumiałe i weryfikowalne twierdzenia oraz nie obiecuj obecności w odpowiedziach AI.",
+                geoBullets: ["Stosuj opisowe nagłówki H2/H3 wynikające z potrzeb czytelnika; pytania tylko wtedy, gdy brzmią naturalnie.", "Podaj krótką, samodzielną odpowiedź tam, gdzie pomaga czytelnikowi, bez wymuszania tego samego schematu w każdej sekcji.", "Dodawaj własne doświadczenia, dowody, przykłady, obrazy lub wideo i popieraj istotne twierdzenia źródłami."],
+                peopleFirst: "Twórz niepowtarzalną treść dla wskazanej grupy i celu. Dodawaj własną analizę lub doświadczenie zamiast wyłącznie streszczać istniejące strony. Czytelnik powinien móc zrealizować swój cel bez ponownego wyszukiwania.",
+                sourceProtocol: "Korzystaj wyłącznie ze źródeł faktycznie otwartych w tym przebiegu. Dla istotnych faktów preferuj źródła pierwotne i dodawaj niezależne potwierdzenie, gdy zwiększa wiarygodność. Utwórz rejestr twierdzeń: twierdzenie, dokładny tytuł strony i URL, typ źródła, data publikacji lub aktualizacji oraz poziom pewności. Nigdy nie wymyślaj cytowań; zgłaszaj konflikty i nieweryfikowalne twierdzenia do kontroli człowieka.",
+                editorial: "Wymagaj przed publikacją imiennie przypisanej kontroli faktów i redakcji przez człowieka. Podawaj prawdziwe autorstwo i zalecaj ujawnienie pomocy AI, gdy czytelnik może rozsądnie oczekiwać takiej informacji.",
+                metadata: "Wygeneruj 3 zwięzłe, unikalne i dokładne warianty tytułu strony i opisu meta. Traktuj typowe długości jako cele podglądu, nie twarde limity rankingowe, i zaznacz prawdopodobne skrócenie.",
+                answer: "Jeśli to właściwe, napisz krótką, samodzielną odpowiedź na główne pytanie użytkownika. Nie obiecuj ani nie sugeruj zdobycia wyróżnionego fragmentu.",
+                schema: "Wybierz wyłącznie aktualnie obsługiwany typ danych strukturalnych zgodny z widoczną treścią strony. Nie rekomenduj FAQPage dla wyników rozszerzonych Google. Zwróć poprawny JSON-LD i krótką listę walidacyjną.",
+                depth: "Zastosuj szczegółowość potrzebną do zaspokojenia intencji czytelnika; nie dąż do liczby słów wyłącznie ze względu na SEO.",
+                goal: "Twórz oryginalną, użyteczną i opartą na dowodach treść bez formuł pisanych pod wyszukiwarki.",
+                media: "Rekomenduj własne obrazy, diagramy, tabele, demonstracje lub wideo tylko wtedy, gdy poprawiają zrozumienie lub dowodzą doświadczenia. Dodaj wskazówki do opisowych tekstów alternatywnych.",
+                technical: "Przygotuj krótką listę obejmującą dostępność dla crawlerów, indeksowanie, kwalifikację do fragmentów, reguły robots, kanonikalizację, linki wewnętrzne, walidację danych strukturalnych, dostęp OAI-SearchBot, jeśli pożądana jest widoczność w ChatGPT, oraz IndexNow, gdy jest obsługiwany. Dodaj plan pomiaru z raportami generatywnego AI w Google Search Console i AI Performance w Bing; cytowania nie są rankingiem."
+            }
         };
 
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
+        const INTENT_LABELS = {
+            en: { informational: "Informational", commercial: "Commercial investigation", transactional: "Transactional", navigational: "Navigational", local: "Local" },
+            de: { informational: "Information", commercial: "Kommerzielle Recherche", transactional: "Transaktion", navigational: "Navigation", local: "Lokal" },
+            fr: { informational: "Informationnelle", commercial: "Recherche commerciale", transactional: "Transactionnelle", navigational: "Navigationnelle", local: "Locale" },
+            es: { informational: "Informativa", commercial: "Investigación comercial", transactional: "Transaccional", navigational: "Navegacional", local: "Local" },
+            it: { informational: "Informativo", commercial: "Valutazione commerciale", transactional: "Transazionale", navigational: "Navigazionale", local: "Locale" },
+            pl: { informational: "Informacyjna", commercial: "Rozpoznanie komercyjne", transactional: "Transakcyjna", navigational: "Nawigacyjna", local: "Lokalna" }
+        };
+        const CONTENT_TYPE_LABELS = {
+            en: { article: "Article / guide", product: "Product or category page", comparison: "Comparison / review", landing: "Landing page", faq: "Help / Q&A content" },
+            de: { article: "Artikel / Ratgeber", product: "Produkt- oder Kategorieseite", comparison: "Vergleich / Test", landing: "Landingpage", faq: "Hilfe- / Frage-Antwort-Inhalt" },
+            fr: { article: "Article / guide", product: "Page produit ou catégorie", comparison: "Comparatif / avis", landing: "Page de destination", faq: "Aide / questions-réponses" },
+            es: { article: "Artículo / guía", product: "Página de producto o categoría", comparison: "Comparación / reseña", landing: "Página de destino", faq: "Ayuda / preguntas y respuestas" },
+            it: { article: "Articolo / guida", product: "Pagina prodotto o categoria", comparison: "Confronto / recensione", landing: "Landing page", faq: "Aiuto / domande e risposte" },
+            pl: { article: "Artykuł / poradnik", product: "Strona produktu lub kategorii", comparison: "Porównanie / recenzja", landing: "Landing page", faq: "Pomoc / pytania i odpowiedzi" }
+        };
+
+    </script>
+    <script>
+        const STORAGE_KEY = "seo-prompt-canvas-v2";
+        const SUPPORTED_LANGUAGES = ["en", "de", "fr", "es", "pl", "it"];
+        const FRAMEWORK_KEYS = ["EDITORIAL", "AIDA", "PAS", "BAB", "AIDAR", "FAB"];
+        const DEFAULT_STATE = {
+            outputLang: "en",
+            framework: "EDITORIAL",
+            theme: "day",
+            topic: "",
+            relatedTopics: "",
+            audience: "",
+            searchIntent: "informational",
+            contentType: "article",
+            competitors: "",
+            tone: "Professional, authoritative, and accessible",
+            originalEvidence: "",
+            authorExpertise: "",
+            availableMedia: "",
+            enableGEO: true,
+            enableMeta: true,
+            enableSerp: true,
+            enableSchema: false,
+            enableBlog: true,
+            enableCompliance: true,
+            enableTechnical: false
+        };
+
+        function loadState() {
+            let saved = {};
+            try {
+                saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+            } catch (error) {
+                saved = {};
+            }
+            const preferredTheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
+            return Object.assign({}, DEFAULT_STATE, saved, { theme: saved.theme || preferredTheme });
+        }
+
+        const state = loadState();
+        let generatedPrompt = "";
+        let lastPreviewTrigger = null;
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (error) {
+                setLiveStatus("Draft could not be saved in this browser.", true);
+            }
+        }
+
+        function validateLocaleData() {
+            const guidanceKeys = ["headers", "labels", "geo", "geoBullets", "peopleFirst", "sourceProtocol", "editorial", "metadata", "answer", "schema", "depth", "goal", "media", "technical"];
+            SUPPORTED_LANGUAGES.forEach(function (language) {
+                if (!PROMPT_TEMPLATES[language] || !CURRENT_GUIDANCE[language]) {
+                    throw new Error("Missing locale data for " + language);
+                }
+                guidanceKeys.forEach(function (key) {
+                    if (!CURRENT_GUIDANCE[language][key]) throw new Error("Missing " + language + "." + key);
+                });
+                FRAMEWORK_KEYS.filter(function (key) { return key !== "EDITORIAL"; }).forEach(function (framework) {
+                    if (!PROMPT_TEMPLATES[language].frameworks[framework]) {
+                        throw new Error("Missing framework " + language + "." + framework);
+                    }
+                });
+            });
+        }
+
+        function buildPrompt(currentState) {
+            const tmpl = PROMPT_TEMPLATES[currentState.outputLang];
+            const guide = CURRENT_GUIDANCE[currentState.outputLang];
+            const topic = currentState.topic.trim() || "[TOPIC]";
+            const relatedTopics = currentState.relatedTopics.trim();
+            const audience = currentState.audience.trim();
+            const competitors = currentState.competitors.trim();
+            const tone = currentState.tone.trim();
+            const originalEvidence = currentState.originalEvidence.trim();
+            const authorExpertise = currentState.authorExpertise.trim();
+            const availableMedia = currentState.availableMedia.trim();
+            const parts = [];
+
+            parts.push("### ROLE\n" + tmpl.role + "\n" + tmpl.lang_instruction);
+            parts.push("\n### CONTEXT");
+            parts.push("- " + tmpl.lbl_topic + ": " + topic);
+            if (relatedTopics) parts.push("- " + tmpl.lbl_keywords + ": " + relatedTopics);
+            if (audience) parts.push("- " + tmpl.lbl_audience + ": " + audience);
+            parts.push("- " + guide.labels.intent + ": " + INTENT_LABELS[currentState.outputLang][currentState.searchIntent]);
+            parts.push("- " + guide.labels.contentType + ": " + CONTENT_TYPE_LABELS[currentState.outputLang][currentState.contentType]);
+            if (competitors) parts.push("- " + tmpl.lbl_competitors + ": " + competitors + " (use only for factual gap analysis; do not copy wording or structure)");
+            if (tone) parts.push("- " + tmpl.tone_instruction + " " + tone);
+
+            parts.push("\n### " + guide.headers.principles);
+            parts.push(guide.peopleFirst);
+            if (currentState.enableGEO) {
+                parts.push(guide.geo);
+                guide.geoBullets.forEach(function (bullet) { parts.push("- " + bullet); });
+            }
+
+            parts.push("\n### " + guide.headers.evidence);
+            if (originalEvidence) parts.push("- " + guide.labels.evidence + ": " + originalEvidence);
+            if (authorExpertise) parts.push("- " + guide.labels.expertise + ": " + authorExpertise);
+            if (availableMedia) parts.push("- " + guide.labels.media + ": " + availableMedia);
+            parts.push(guide.sourceProtocol);
+            parts.push(guide.editorial);
+
+            if (currentState.enableCompliance) {
+                parts.push("\n### " + guide.headers.compliance);
+                parts.push(tmpl.product_compliance);
+            }
+
+            parts.push("\n### " + guide.headers.tasks);
+            let step = 1;
+            if (currentState.enableMeta) {
+                parts.push(step + ". " + guide.metadata);
+                step += 1;
+            }
+            if (currentState.enableSerp) {
+                parts.push(step + ". " + guide.answer);
+                step += 1;
+            }
+            if (currentState.enableSchema) {
+                parts.push(step + ". " + guide.schema);
+                step += 1;
+            }
+            if (currentState.enableBlog) {
+                parts.push("\n### " + tmpl.blog_header);
+                parts.push(tmpl.blog_task);
+                parts.push("- " + guide.depth);
+                parts.push("- " + tmpl.blog_structure);
+                if (currentState.contentType === "product" || currentState.contentType === "comparison") {
+                    parts.push("- " + tmpl.product_analysis);
+                }
+                if (currentState.framework !== "EDITORIAL") {
+                    parts.push("- " + tmpl.frameworks[currentState.framework].instruction);
+                }
+                parts.push("- " + tmpl.blog_seo);
+                parts.push("- " + guide.goal);
+                parts.push("- " + guide.media);
+            }
+            if (currentState.enableTechnical) {
+                parts.push("\n### " + guide.headers.technical);
+                parts.push(guide.technical);
+            }
+
+            parts.push("\n" + tmpl.format);
+            parts.push("- " + tmpl.code_export);
+            if (currentState.outputLang !== "en") parts.push("- " + tmpl.lang_instruction);
+            return parts.join("\n");
+        }
+
+        function appMarkup() {
+            return '<div class="app-shell">' +
+                '<header class="app-header">' +
+                    '<div class="brand"><div class="brand-mark" aria-hidden="true">AI</div><div><h1>SEO &amp; AI Search Prompt Canvas</h1><p>People-first prompts built around intent, evidence, and editorial control.</p></div></div>' +
+                    '<button id="theme-toggle" class="icon-button" type="button" aria-label="Switch to dark theme"><span id="theme-icon" aria-hidden="true">☾</span></button>' +
+                '</header>' +
+                '<main class="workspace">' +
+                    '<section class="panel editor-panel" aria-labelledby="builder-title">' +
+                        '<div class="intro"><h2 id="builder-title">Build your content brief</h2><p>Complete the essentials first, then choose evidence and deliverables.</p></div>' +
+                        '<form id="prompt-form" novalidate>' +
+                            '<section class="step-card" aria-labelledby="step-1-title">' +
+                                '<div class="step-heading"><span class="step-number">1</span><div><h3 id="step-1-title">Brief</h3><p>Define what the reader needs and why this page should exist.</p></div></div>' +
+                                '<div class="field"><span class="group-label" id="language-label">Output language</span><div class="language-group" role="group" aria-labelledby="language-label">' +
+                                    '<button class="language-button" type="button" data-language="en" aria-pressed="true">EN</button>' +
+                                    '<button class="language-button" type="button" data-language="de" aria-pressed="false">DE</button>' +
+                                    '<button class="language-button" type="button" data-language="fr" aria-pressed="false">FR</button>' +
+                                    '<button class="language-button" type="button" data-language="es" aria-pressed="false">ES</button>' +
+                                    '<button class="language-button" type="button" data-language="pl" aria-pressed="false">PL</button>' +
+                                    '<button class="language-button" type="button" data-language="it" aria-pressed="false">IT</button>' +
+                                '</div></div>' +
+                                '<div class="form-grid">' +
+                                    '<div class="field"><label for="topic">Topic or main query <span class="required" aria-hidden="true">*</span></label><input id="topic" name="topic" type="text" required aria-required="true" aria-describedby="topic-hint topic-error" placeholder="e.g. How to choose an off-road helmet"><p class="hint" id="topic-hint">State the real subject or question, not a keyword list.</p><p class="error" id="topic-error" hidden>Enter a topic before copying the prompt.</p></div>' +
+                                    '<div class="field"><label for="relatedTopics">Related topics, entities &amp; query variants</label><textarea id="relatedTopics" name="relatedTopics" aria-describedby="related-hint" placeholder="e.g. fit, ventilation, safety standards, riding conditions"></textarea><p class="hint" id="related-hint">Use natural concepts that help define scope; these are not ranking guarantees.</p></div>' +
+                                '</div>' +
+                                '<div class="form-grid two">' +
+                                    '<div class="field"><label for="audience">Target audience</label><input id="audience" name="audience" type="text" placeholder="e.g. New off-road riders in Germany"></div>' +
+                                    '<div class="field"><label for="searchIntent">Search intent</label><select id="searchIntent" name="searchIntent"><option value="informational">Informational</option><option value="commercial">Commercial investigation</option><option value="transactional">Transactional</option><option value="navigational">Navigational</option><option value="local">Local</option></select></div>' +
+                                    '<div class="field"><label for="contentType">Content type</label><select id="contentType" name="contentType"><option value="article">Article / guide</option><option value="product">Product or category page</option><option value="comparison">Comparison / review</option><option value="landing">Landing page</option><option value="faq">Help / Q&amp;A content</option></select></div>' +
+                                    '<div class="field"><label for="tone">Brand tone</label><input id="tone" name="tone" type="text"></div>' +
+                                '</div>' +
+                                '<details class="advanced"><summary>Advanced brief options</summary><div class="form-grid two">' +
+                                    '<div class="field"><label for="competitors">Competitor references</label><input id="competitors" name="competitors" type="text" aria-describedby="competitors-hint" placeholder="URLs or brand names"><p class="hint" id="competitors-hint">Used for factual gap analysis, never imitation.</p></div>' +
+                                    '<div class="field"><label for="framework">Writing framework</label><select id="framework" name="framework"><option value="EDITORIAL">Editorial / reader-intent structure</option><option value="AIDA">AIDA</option><option value="PAS">PAS</option><option value="BAB">BAB</option><option value="AIDAR">AIDAR</option><option value="FAB">FAB</option></select><div id="framework-summary" class="framework-summary"></div></div>' +
+                                '</div></details>' +
+                            '</section>' +
+                            '<section class="step-card" aria-labelledby="step-2-title">' +
+                                '<div class="step-heading"><span class="step-number">2</span><div><h3 id="step-2-title">Evidence</h3><p>Add what makes the result original, credible, and worth publishing.</p></div></div>' +
+                                '<div class="form-grid">' +
+                                    '<div class="field"><label for="originalEvidence">Original evidence or first-hand experience</label><textarea id="originalEvidence" name="originalEvidence" placeholder="Tests, measurements, customer questions, internal data, expert observations…"></textarea></div>' +
+                                    '<div class="form-grid two">' +
+                                        '<div class="field"><label for="authorExpertise">Author or reviewer expertise</label><input id="authorExpertise" name="authorExpertise" type="text" placeholder="Name, role, relevant experience"></div>' +
+                                        '<div class="field"><label for="availableMedia">Available original media</label><input id="availableMedia" name="availableMedia" type="text" placeholder="Photos, diagrams, video, test results"></div>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</section>' +
+                            '<section class="step-card" aria-labelledby="step-3-title">' +
+                                '<div class="step-heading"><span class="step-number">3</span><div><h3 id="step-3-title">Deliverables</h3><p>Choose only the outputs that belong on this page.</p></div></div>' +
+                                '<div class="option-list">' +
+                                    optionMarkup("enableGEO", "AI-search guidance", "People-first structure and verifiable, reusable answers.") +
+                                    optionMarkup("enableMeta", "Titles & meta descriptions", "Three accurate variants with truncation guidance.") +
+                                    optionMarkup("enableSerp", "Concise answer candidate", "A standalone answer without a featured-snippet promise.") +
+                                    optionMarkup("enableSchema", "Applicable structured data", "Only supported markup matching visible content.") +
+                                    optionMarkup("enableBlog", "Main page content", "Intent-led content with adaptive depth.") +
+                                    optionMarkup("enableCompliance", "EU product & vehicle compliance", '<span class="recommended">On by default.</span> CE, certification, ABE and Teilegutachten safeguards; turn off when irrelevant.') +
+                                    optionMarkup("enableTechnical", "Technical discovery & measurement", "Optional crawler, robots, validation, IndexNow and AI-visibility checklist.") +
+                                '</div>' +
+                                '<details class="advanced"><summary>Draft controls</summary><button id="reset-draft" class="button button-secondary" type="button">Reset saved draft</button></details>' +
+                            '</section>' +
+                        '</form>' +
+                    '</section>' +
+                    '<section class="preview-column" aria-labelledby="preview-title">' +
+                        '<div class="panel preview-panel">' +
+                            '<div class="preview-toolbar"><div class="preview-heading"><h2 id="preview-title">Prompt preview</h2><div class="status"><span id="status-dot" class="status-dot" aria-hidden="true"></span><span id="preview-status">Add a topic to generate your prompt.</span></div></div><div class="toolbar-actions"><button id="expand-preview" class="button button-secondary" type="button" disabled>Expand</button><button id="copy-prompt" class="button button-primary" type="button" disabled>Copy prompt</button></div></div>' +
+                            '<div class="preview-body"><div id="empty-state" class="empty-state"><div><strong>Start with the topic</strong><p>The preview will appear here. Your draft is saved locally in this browser.</p></div></div><pre id="prompt-output" class="prompt-output" tabindex="0" hidden></pre></div>' +
+                        '</div>' +
+                        '<aside class="panel tip-card" aria-labelledby="tips-title"><h2 id="tips-title">Current SEO &amp; AI-search principles</h2><ul><li>Useful, original, people-first content matters more than a special “GEO” formula.</li><li>Structured data must match visible content; FAQ rich results are not available in Google.</li><li>Titles, descriptions, answer lengths, and article word counts are quality decisions—not fixed ranking limits.</li><li>Measure outcomes in Search Console and Bing Webmaster Tools instead of assuming citations equal rankings.</li></ul></aside>' +
+                    '</section>' +
+                '</main>' +
+                '<footer class="app-footer">Offline-ready • No external runtime dependencies • Draft stored only in this browser</footer>' +
+                '<p id="live-status" class="sr-only" role="status" aria-live="polite"></p>' +
+                '<dialog id="preview-dialog" aria-labelledby="dialog-title"><div class="dialog-toolbar"><h2 id="dialog-title">Full prompt preview</h2><div class="toolbar-actions"><button id="dialog-copy" class="button button-primary" type="button">Copy prompt</button><button id="dialog-close" class="button button-secondary" type="button">Close</button></div></div><div class="dialog-body"><pre id="dialog-output" class="prompt-output" tabindex="0"></pre></div></dialog>' +
+            '</div>';
+        }
+
+        function optionMarkup(name, title, description) {
+            return '<label class="option-card" for="' + name + '"><input id="' + name + '" name="' + name + '" type="checkbox"><span><strong>' + title + '</strong><small>' + description + '</small></span></label>';
+        }
+
+        function setLiveStatus(message, isError) {
+            const live = document.getElementById("live-status");
+            if (!live) return;
+            live.textContent = "";
+            window.setTimeout(function () {
+                live.textContent = (isError ? "Error: " : "") + message;
+            }, 10);
+        }
+
+        function applyTheme() {
+            const isDark = state.theme === "night";
+            document.documentElement.dataset.theme = isDark ? "dark" : "light";
+            const toggle = document.getElementById("theme-toggle");
+            const icon = document.getElementById("theme-icon");
+            if (toggle) toggle.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+            if (icon) icon.textContent = isDark ? "☀" : "☾";
+        }
+
+        function setElementValue(name, value) {
+            const element = document.querySelector('[name="' + name + '"]');
+            if (!element) return;
+            if (element.type === "checkbox") element.checked = Boolean(value);
+            else element.value = value;
+        }
+
+        function syncFormFromState() {
+            Object.keys(DEFAULT_STATE).forEach(function (key) {
+                if (key !== "outputLang" && key !== "theme") setElementValue(key, state[key]);
+            });
+            document.querySelectorAll("[data-language]").forEach(function (button) {
+                button.setAttribute("aria-pressed", String(button.dataset.language === state.outputLang));
+            });
+            renderFrameworkSummary();
+            updatePromptPreview();
+        }
+
+        function renderFrameworkSummary() {
+            const summary = document.getElementById("framework-summary");
+            if (!summary) return;
+            if (state.framework === "EDITORIAL") {
+                summary.textContent = "Organize the page around reader intent, evidence, and the clearest path to completion—without a sales formula.";
+                return;
+            }
+            const framework = PROMPT_TEMPLATES[state.outputLang].frameworks[state.framework];
+            const stages = framework.stages.map(function (stage) {
+                return "<span><strong>" + stage[0] + "</strong> " + stage[1] + "</span>";
+            }).join("");
+            summary.innerHTML = '<div class="framework-stages">' + stages + "</div><div>" + framework.fit + "</div>";
+        }
+
+        function validateTopic(showError) {
+            const input = document.getElementById("topic");
+            const error = document.getElementById("topic-error");
+            const valid = Boolean(state.topic.trim());
+            input.setAttribute("aria-invalid", String(!valid && showError));
+            error.hidden = valid || !showError;
+            return valid;
+        }
+
+        function updatePromptPreview() {
+            generatedPrompt = buildPrompt(state);
+            const ready = Boolean(state.topic.trim());
+            const output = document.getElementById("prompt-output");
+            const dialogOutput = document.getElementById("dialog-output");
+            const empty = document.getElementById("empty-state");
+            const copy = document.getElementById("copy-prompt");
+            const expand = document.getElementById("expand-preview");
+            const status = document.getElementById("preview-status");
+            const dot = document.getElementById("status-dot");
+            output.textContent = generatedPrompt;
+            dialogOutput.textContent = generatedPrompt;
+            output.lang = state.outputLang;
+            dialogOutput.lang = state.outputLang;
+            output.hidden = !ready;
+            empty.hidden = ready;
+            copy.disabled = !ready;
+            expand.disabled = !ready;
+            status.textContent = ready ? "Ready to review and copy." : "Add a topic to generate your prompt.";
+            dot.classList.toggle("ready", ready);
+            saveState();
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.setAttribute("readonly", "");
+            textArea.style.position = "fixed";
+            textArea.style.opacity = "0";
+            document.body.appendChild(textArea);
+            textArea.select();
+            const copied = document.execCommand("copy");
+            textArea.remove();
+            if (!copied) throw new Error("Copy command failed");
+        }
+
+        async function copyPrompt(button) {
+            if (!state.topic.trim()) {
+                validateTopic(true);
+                document.getElementById("topic").focus();
+                return;
+            }
+            const originalText = button.textContent;
+            button.disabled = true;
+            try {
+                if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(generatedPrompt);
+                else fallbackCopy(generatedPrompt);
+                button.textContent = "Copied";
+                setLiveStatus("Prompt copied to clipboard.", false);
+            } catch (error) {
+                button.textContent = "Copy failed";
+                setLiveStatus("The prompt could not be copied. Select the preview text and copy it manually.", true);
+            } finally {
+                window.setTimeout(function () {
+                    button.textContent = originalText;
+                    button.disabled = false;
+                }, 1800);
+            }
+        }
+
+        function bindEvents() {
+            const form = document.getElementById("prompt-form");
+            form.addEventListener("input", function (event) {
+                const target = event.target;
+                if (!target.name) return;
+                state[target.name] = target.type === "checkbox" ? target.checked : target.value;
+                if (target.name === "framework") renderFrameworkSummary();
+                if (target.name === "topic" && state.topic.trim()) validateTopic(false);
+                updatePromptPreview();
+            });
+            document.getElementById("topic").addEventListener("blur", function () { validateTopic(true); });
+
+            document.querySelectorAll("[data-language]").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    state.outputLang = button.dataset.language;
+                    document.querySelectorAll("[data-language]").forEach(function (item) {
+                        item.setAttribute("aria-pressed", String(item === button));
+                    });
+                    renderFrameworkSummary();
+                    updatePromptPreview();
+                    setLiveStatus("Output language changed to " + button.textContent + ".", false);
+                });
+            });
+
+            document.getElementById("theme-toggle").addEventListener("click", function () {
+                state.theme = state.theme === "night" ? "day" : "night";
+                applyTheme();
+                saveState();
+            });
+
+            document.getElementById("copy-prompt").addEventListener("click", function (event) { copyPrompt(event.currentTarget); });
+            document.getElementById("dialog-copy").addEventListener("click", function (event) { copyPrompt(event.currentTarget); });
+
+            const dialog = document.getElementById("preview-dialog");
+            document.getElementById("expand-preview").addEventListener("click", function (event) {
+                lastPreviewTrigger = event.currentTarget;
+                document.getElementById("dialog-output").textContent = generatedPrompt;
+                dialog.showModal();
+            });
+            document.getElementById("dialog-close").addEventListener("click", function () { dialog.close(); });
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape" && dialog.open) {
+                    event.preventDefault();
+                    dialog.close();
+                }
+            });
+            dialog.addEventListener("close", function () {
+                if (lastPreviewTrigger) lastPreviewTrigger.focus();
+            });
+
+            document.getElementById("reset-draft").addEventListener("click", function () {
+                if (!window.confirm("Reset all saved fields and options?")) return;
+                const currentTheme = state.theme;
+                Object.keys(state).forEach(function (key) { delete state[key]; });
+                Object.assign(state, DEFAULT_STATE, { theme: currentTheme });
+                syncFormFromState();
+                validateTopic(false);
+                setLiveStatus("Draft reset.", false);
+            });
+        }
+
+        function initializeApp() {
+            try {
+                validateLocaleData();
+                document.getElementById("root").innerHTML = appMarkup();
+                applyTheme();
+                bindEvents();
+                syncFormFromState();
+                window.__PROMPT_CANVAS__ = {
+                    buildPrompt: buildPrompt,
+                    state: state,
+                    supportedLanguages: SUPPORTED_LANGUAGES.slice()
+                };
+            } catch (error) {
+                document.getElementById("root").innerHTML = '<main class="app-shell"><section class="panel editor-panel"><h1>Unable to start Prompt Canvas</h1><p>' + String(error.message) + '</p></section></main>';
+                console.error(error);
+            }
+        }
+
+        initializeApp();
     </script>
 </body>
 </html>
