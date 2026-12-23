@@ -628,6 +628,7 @@
     </script>
     <script>
         const STORAGE_KEY = "seo-prompt-canvas-v2";
+        const DELIVERABLE_DEFAULTS_VERSION = 1;
         const SUPPORTED_LANGUAGES = ["en", "de", "fr", "es", "pl", "it"];
         const FRAMEWORK_KEYS = ["EDITORIAL", "AIDA", "PAS", "BAB", "AIDAR", "FAB"];
         const DEFAULT_STATE = {
@@ -644,9 +645,10 @@
             originalEvidence: "",
             authorExpertise: "",
             availableMedia: "",
+            deliverableDefaultsVersion: DELIVERABLE_DEFAULTS_VERSION,
             enableGEO: true,
             enableMeta: true,
-            enableSerp: true,
+            enableSerp: false,
             enableSchema: false,
             enableBlog: true,
             enableCompliance: true,
@@ -661,7 +663,20 @@
                 saved = {};
             }
             const preferredTheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
-            return Object.assign({}, DEFAULT_STATE, saved, { theme: saved.theme || preferredTheme });
+            const mergedState = Object.assign({}, DEFAULT_STATE, saved, { theme: saved.theme || preferredTheme });
+            if (saved.deliverableDefaultsVersion !== DELIVERABLE_DEFAULTS_VERSION) {
+                Object.assign(mergedState, {
+                    deliverableDefaultsVersion: DELIVERABLE_DEFAULTS_VERSION,
+                    enableGEO: true,
+                    enableMeta: true,
+                    enableSerp: false,
+                    enableSchema: false,
+                    enableBlog: true,
+                    enableCompliance: true,
+                    enableTechnical: false
+                });
+            }
+            return mergedState;
         }
 
         const state = loadState();
